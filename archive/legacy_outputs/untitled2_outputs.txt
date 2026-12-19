@@ -1,0 +1,4271 @@
+================================================================================
+SOURCE: /content/drive/MyDrive/Colab Notebooks/Untitled2.ipynb
+SIZE_BYTES: 1766722
+SHA256: 48867979560faf454b05dc90ae0d2552eb45fae71ba9b3f6eb4fdec4964b541c
+NBFORMAT: 4.0
+TOTAL_CELLS: 36
+NOTE: Text-only outputs extracted. All image/* (base64) payloads stripped.
+================================================================================
+
+================================================================================
+CELL 00 | cell_00_synapse_exp001_lif_neuron.py | execution_count=None | lines=36 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+Time: 000 ms | Voltage: 0.000 | Input: 0.0
+Time: 001 ms | Voltage: 0.000 | Input: 0.0
+Time: 002 ms | Voltage: 0.000 | Input: 0.0
+Time: 003 ms | Voltage: 0.000 | Input: 0.0
+Time: 004 ms | Voltage: 0.000 | Input: 0.0
+Time: 005 ms | Voltage: 0.000 | Input: 0.0
+Time: 006 ms | Voltage: 0.000 | Input: 0.0
+Time: 007 ms | Voltage: 0.000 | Input: 0.0
+Time: 008 ms | Voltage: 0.000 | Input: 0.0
+Time: 009 ms | Voltage: 0.000 | Input: 0.0
+Time: 010 ms | Voltage: 0.075 | Input: 1.5
+Time: 011 ms | Voltage: 0.146 | Input: 1.5
+Time: 012 ms | Voltage: 0.214 | Input: 1.5
+Time: 013 ms | Voltage: 0.278 | Input: 1.5
+Time: 014 ms | Voltage: 0.339 | Input: 1.5
+Time: 015 ms | Voltage: 0.397 | Input: 1.5
+Time: 016 ms | Voltage: 0.452 | Input: 1.5
+Time: 017 ms | Voltage: 0.505 | Input: 1.5
+Time: 018 ms | Voltage: 0.555 | Input: 1.5
+Time: 019 ms | Voltage: 0.602 | Input: 1.5
+Time: 020 ms | Voltage: 0.647 | Input: 1.5
+Time: 021 ms | Voltage: 0.689 | Input: 1.5
+Time: 022 ms | Voltage: 0.730 | Input: 1.5
+Time: 023 ms | Voltage: 0.768 | Input: 1.5
+Time: 024 ms | Voltage: 0.805 | Input: 1.5
+Time: 025 ms | Voltage: 0.840 | Input: 1.5
+Time: 026 ms | Voltage: 0.873 | Input: 1.5
+Time: 027 ms | Voltage: 0.904 | Input: 1.5
+Time: 028 ms | Voltage: 0.934 | Input: 1.5
+Time: 029 ms | Voltage: 0.962 | Input: 1.5
+Time: 030 ms | Voltage: 0.989 | Input: 1.5
+Time: 031 ms | Voltage: 0.000 | Input: 1.5
+Time: 032 ms | Voltage: 0.075 | Input: 1.5
+Time: 033 ms | Voltage: 0.146 | Input: 1.5
+Time: 034 ms | Voltage: 0.214 | Input: 1.5
+Time: 035 ms | Voltage: 0.278 | Input: 1.5
+Time: 036 ms | Voltage: 0.339 | Input: 1.5
+Time: 037 ms | Voltage: 0.397 | Input: 1.5
+Time: 038 ms | Voltage: 0.452 | Input: 1.5
+Time: 039 ms | Voltage: 0.505 | Input: 1.5
+Time: 040 ms | Voltage: 0.555 | Input: 1.5
+Time: 041 ms | Voltage: 0.602 | Input: 1.5
+Time: 042 ms | Voltage: 0.647 | Input: 1.5
+Time: 043 ms | Voltage: 0.689 | Input: 1.5
+Time: 044 ms | Voltage: 0.730 | Input: 1.5
+Time: 045 ms | Voltage: 0.768 | Input: 1.5
+Time: 046 ms | Voltage: 0.805 | Input: 1.5
+Time: 047 ms | Voltage: 0.840 | Input: 1.5
+Time: 048 ms | Voltage: 0.873 | Input: 1.5
+Time: 049 ms | Voltage: 0.904 | Input: 1.5
+Time: 050 ms | Voltage: 0.934 | Input: 1.5
+Time: 051 ms | Voltage: 0.962 | Input: 1.5
+Time: 052 ms | Voltage: 0.989 | Input: 1.5
+Time: 053 ms | Voltage: 0.000 | Input: 1.5
+Time: 054 ms | Voltage: 0.075 | Input: 1.5
+Time: 055 ms | Voltage: 0.146 | Input: 1.5
+Time: 056 ms | Voltage: 0.214 | Input: 1.5
+Time: 057 ms | Voltage: 0.278 | Input: 1.5
+Time: 058 ms | Voltage: 0.339 | Input: 1.5
+Time: 059 ms | Voltage: 0.397 | Input: 1.5
+Time: 060 ms | Voltage: 0.377 | Input: 0.0
+Time: 061 ms | Voltage: 0.359 | Input: 0.0
+Time: 062 ms | Voltage: 0.341 | Input: 0.0
+Time: 063 ms | Voltage: 0.324 | Input: 0.0
+Time: 064 ms | Voltage: 0.307 | Input: 0.0
+Time: 065 ms | Voltage: 0.292 | Input: 0.0
+Time: 066 ms | Voltage: 0.277 | Input: 0.0
+Time: 067 ms | Voltage: 0.264 | Input: 0.0
+Time: 068 ms | Voltage: 0.250 | Input: 0.0
+Time: 069 ms | Voltage: 0.238 | Input: 0.0
+Time: 070 ms | Voltage: 0.226 | Input: 0.0
+Time: 071 ms | Voltage: 0.215 | Input: 0.0
+Time: 072 ms | Voltage: 0.204 | Input: 0.0
+Time: 073 ms | Voltage: 0.194 | Input: 0.0
+Time: 074 ms | Voltage: 0.184 | Input: 0.0
+Time: 075 ms | Voltage: 0.175 | Input: 0.0
+Time: 076 ms | Voltage: 0.166 | Input: 0.0
+Time: 077 ms | Voltage: 0.158 | Input: 0.0
+Time: 078 ms | Voltage: 0.150 | Input: 0.0
+Time: 079 ms | Voltage: 0.142 | Input: 0.0
+Time: 080 ms | Voltage: 0.135 | Input: 0.0
+Time: 081 ms | Voltage: 0.129 | Input: 0.0
+Time: 082 ms | Voltage: 0.122 | Input: 0.0
+Time: 083 ms | Voltage: 0.116 | Input: 0.0
+Time: 084 ms | Voltage: 0.110 | Input: 0.0
+Time: 085 ms | Voltage: 0.105 | Input: 0.0
+Time: 086 ms | Voltage: 0.099 | Input: 0.0
+Time: 087 ms | Voltage: 0.095 | Input: 0.0
+Time: 088 ms | Voltage: 0.090 | Input: 0.0
+Time: 089 ms | Voltage: 0.085 | Input: 0.0
+Time: 090 ms | Voltage: 0.081 | Input: 0.0
+Time: 091 ms | Voltage: 0.077 | Input: 0.0
+Time: 092 ms | Voltage: 0.073 | Input: 0.0
+Time: 093 ms | Voltage: 0.069 | Input: 0.0
+Time: 094 ms | Voltage: 0.066 | Input: 0.0
+Time: 095 ms | Voltage: 0.063 | Input: 0.0
+Time: 096 ms | Voltage: 0.060 | Input: 0.0
+Time: 097 ms | Voltage: 0.057 | Input: 0.0
+Time: 098 ms | Voltage: 0.054 | Input: 0.0
+Time: 099 ms | Voltage: 0.051 | Input: 0.0
+
+NEURAL EXPERIMENT RESULT
+Spike count: 2
+Spike times: [31, 53]
+
+================================================================================
+CELL 01 | cell_01_synapse_exp002_multi_neuron.py | execution_count=None | lines=110 | images_stripped=1 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+SYNAPSE NETWORK RESULTS
+A Spike count: 3 Spike times: [31, 53, 75]
+B Spike count: 0 Spike times: []
+C Spike count: 0 Spike times: []
+--- [output 1 | display_data:text/plain] ---
+<Figure size 1300x600 with 1 Axes>
+[STRIPPED image/png payload: 79645 base64 chars]
+
+================================================================================
+CELL 02 | cell_02_synapse_exp003_stdp.py | execution_count=None | lines=156 | images_stripped=1 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+TEST 1: PRE BEFORE POST
+Pre: 10 Post: 15 Weight: 0.5389 Change: 0.0389
+Pre: 30 Post: 35 Weight: 0.5779 Change: 0.0389
+Pre: 50 Post: 55 Weight: 0.6168 Change: 0.0389
+Pre: 70 Post: 75 Weight: 0.6558 Change: 0.0389
+
+TEST 2: POST BEFORE PRE
+Pre: 15 Post: 10 Weight: 0.4611 Change: -0.0389
+Pre: 35 Post: 30 Weight: 0.4221 Change: -0.0389
+Pre: 55 Post: 50 Weight: 0.3832 Change: -0.0389
+Pre: 75 Post: 70 Weight: 0.3442 Change: -0.0389
+--- [output 1 | display_data:text/plain] ---
+<Figure size 1100x600 with 1 Axes>
+[STRIPPED image/png payload: 45625 base64 chars]
+--- [output 2 | stream:stdout] ---
+
+FINAL SYNAPSE RESULTS
+Initial Weight: 0.5
+Test 1 Final Weight: 0.6558
+Test 2 Final Weight: 0.3442
+
+================================================================================
+CELL 03 | cell_03_synapse_exp004_stdp_network.py | execution_count=None | lines=284 | images_stripped=1 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+PHASE 1: INITIAL NETWORK
+Neuron A: 3 spikes [31, 53, 75]
+Neuron B: 3 spikes [53, 75, 97]
+Neuron C: 3 spikes [75, 97, 119]
+
+PHASE 2: SYNAPTIC LEARNING
+('A', 'B') Initial: 0.5 Learned: 0.51
+('B', 'C') Initial: 0.5 Learned: 0.51
+
+PHASE 3: NETWORK AFTER LEARNING
+Neuron A: 3 spikes [31, 53, 75]
+Neuron B: 3 spikes [52, 73, 94]
+Neuron C: 3 spikes [73, 94, 115]
+--- [output 1 | display_data:text/plain] ---
+<Figure size 1300x900 with 2 Axes>
+[STRIPPED image/png payload: 203365 base64 chars]
+--- [output 2 | stream:stdout] ---
+
+================================
+SYNAPSE EXPERIMENT 004 REPORT
+================================
+Initial weights: {('A', 'B'): 0.5, ('B', 'C'): 0.5}
+Learned weights: {('A', 'B'): 0.5099861325109425, ('B', 'C'): 0.5099861325109425}
+A -> B weight change: 0.00999
+B -> C weight change: 0.00999
+
+Experiment completed.
+
+================================================================================
+CELL 04 | cell_04_synapse_exp005_weight_stability.py | execution_count=None | lines=120 | images_stripped=1 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+SYNAPTIC STABILITY EXPERIMENT
+Event 01 | Unbounded: 0.5389 | Bounded: 0.5389
+Event 02 | Unbounded: 0.5779 | Bounded: 0.5779
+Event 03 | Unbounded: 0.6168 | Bounded: 0.6168
+Event 04 | Unbounded: 0.6558 | Bounded: 0.6558
+Event 05 | Unbounded: 0.6947 | Bounded: 0.6947
+Event 06 | Unbounded: 0.7336 | Bounded: 0.7336
+Event 07 | Unbounded: 0.7726 | Bounded: 0.7726
+Event 08 | Unbounded: 0.8115 | Bounded: 0.8115
+Event 09 | Unbounded: 0.8505 | Bounded: 0.8505
+Event 10 | Unbounded: 0.8894 | Bounded: 0.8894
+Event 11 | Unbounded: 0.9283 | Bounded: 0.9283
+Event 12 | Unbounded: 0.9673 | Bounded: 0.9673
+Event 13 | Unbounded: 1.0062 | Bounded: 1.0000
+Event 14 | Unbounded: 1.0452 | Bounded: 1.0000
+Event 15 | Unbounded: 1.0841 | Bounded: 1.0000
+Event 16 | Unbounded: 1.1230 | Bounded: 1.0000
+Event 17 | Unbounded: 1.1620 | Bounded: 1.0000
+Event 18 | Unbounded: 1.2009 | Bounded: 1.0000
+Event 19 | Unbounded: 1.2399 | Bounded: 1.0000
+Event 20 | Unbounded: 1.2788 | Bounded: 1.0000
+Event 21 | Unbounded: 1.3177 | Bounded: 1.0000
+Event 22 | Unbounded: 1.3567 | Bounded: 1.0000
+Event 23 | Unbounded: 1.3956 | Bounded: 1.0000
+Event 24 | Unbounded: 1.4346 | Bounded: 1.0000
+Event 25 | Unbounded: 1.4735 | Bounded: 1.0000
+Event 26 | Unbounded: 1.5124 | Bounded: 1.0000
+Event 27 | Unbounded: 1.5514 | Bounded: 1.0000
+Event 28 | Unbounded: 1.5903 | Bounded: 1.0000
+Event 29 | Unbounded: 1.6293 | Bounded: 1.0000
+Event 30 | Unbounded: 1.6682 | Bounded: 1.0000
+--- [output 1 | display_data:text/plain] ---
+<Figure size 1200x600 with 1 Axes>
+[STRIPPED image/png payload: 61077 base64 chars]
+--- [output 2 | stream:stdout] ---
+
+FINAL RESULTS
+Initial Weight: 0.5
+Unbounded Final Weight: 1.6682
+Bounded Final Weight: 1.0
+
+Experiment completed.
+
+================================================================================
+CELL 05 | cell_05_synapse_exp006_ane.py | execution_count=None | lines=320 | images_stripped=1 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+
+[EXPANSION] Reserve neuron activated at event 84
+
+=============================================
+FIXED NETWORK
+=============================================
+Average Performance: 0.9472
+Final Main Weight: 1.0
+Reserve Neuron Active: False
+Active Neuron Count: 1
+Total Main Spikes: 74
+Total Reserve Spikes: 0
+Expansion Event: None
+
+=============================================
+ADAPTIVE NETWORK
+=============================================
+Average Performance: 0.9703
+Final Main Weight: 1.0
+Reserve Neuron Active: True
+Active Neuron Count: 2
+Total Main Spikes: 74
+Total Reserve Spikes: 15
+Expansion Event: 84
+
+=============================================
+FINAL COMPARISON
+=============================================
+Fixed Performance: 0.9472
+Adaptive Performance: 0.9703
+Performance Difference: 0.0231
+Result: Adaptive network performed better.
+--- [output 1 | display_data:text/plain] ---
+<Figure size 1100x1200 with 3 Axes>
+[STRIPPED image/png payload: 137025 base64 chars]
+--- [output 2 | stream:stdout] ---
+
+EXPERIMENT 006 COMPLETED.
+
+================================================================================
+CELL 06 | cell_06_synapse_exp007_structural_plasticity.py | execution_count=None | lines=536 | images_stripped=2 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+
+==========================================
+PHASE 1: INITIAL TASK LEARNING
+==========================================
+FIXED NETWORK | Old Task Accuracy: 100.0 %
+WEIGHT ADAPTIVE NETWORK | Old Task Accuracy: 100.0 %
+STRUCTURAL ADAPTIVE NETWORK | Old Task Accuracy: 100.0 %
+
+==========================================
+PHASE 2: INTRODUCING NEW PATTERN
+==========================================
+
+Training: FIXED NETWORK
+
+Training: WEIGHT ADAPTIVE NETWORK
+
+Training: STRUCTURAL ADAPTIVE NETWORK
+
+[NEW CONNECTION] STRUCTURAL ADAPTIVE NETWORK: Input 2 -> Output 1
+
+==========================================
+PHASE 3: FINAL PERFORMANCE
+==========================================
+
+ FIXED NETWORK
+Old Task Accuracy: 100.0 %
+New Task Accuracy: 66.67 %
+Active Neurons: 5
+Active Connections: 2
+New Connections Created: 0
+Pattern Details:
+A | Target: 0 | Predicted: 0 | Correct: True
+B | Target: 1 | Predicted: 1 | Correct: True
+C | Target: 1 | Predicted: 0 | Correct: False
+
+ WEIGHT ADAPTIVE NETWORK
+Old Task Accuracy: 100.0 %
+New Task Accuracy: 66.67 %
+Active Neurons: 5
+Active Connections: 2
+New Connections Created: 0
+Pattern Details:
+A | Target: 0 | Predicted: 0 | Correct: True
+B | Target: 1 | Predicted: 1 | Correct: True
+C | Target: 1 | Predicted: 0 | Correct: False
+
+ STRUCTURAL ADAPTIVE NETWORK
+Old Task Accuracy: 100.0 %
+New Task Accuracy: 100.0 %
+Active Neurons: 5
+Active Connections: 3
+New Connections Created: 1
+Pattern Details:
+A | Target: 0 | Predicted: 0 | Correct: True
+B | Target: 1 | Predicted: 1 | Correct: True
+C | Target: 1 | Predicted: 1 | Correct: True
+
+==========================================
+FINAL RESEARCH COMPARISON
+==========================================
+FIXED NETWORK | Old: 100.0 % | New: 66.67 %
+WEIGHT ADAPTIVE NETWORK | Old: 100.0 % | New: 66.67 %
+STRUCTURAL ADAPTIVE NETWORK | Old: 100.0 % | New: 100.0 %
+--- [output 1 | display_data:text/plain] ---
+<Figure size 1400x500 with 3 Axes>
+[STRIPPED image/png payload: 36305 base64 chars]
+--- [output 2 | display_data:text/plain] ---
+<Figure size 1100x600 with 1 Axes>
+[STRIPPED image/png payload: 40625 base64 chars]
+--- [output 3 | stream:stdout] ---
+
+EXPERIMENT 007 COMPLETED.
+
+================================================================================
+CELL 07 | cell_07_synapse_exp008_pruning_optimization.py | execution_count=None | lines=433 | images_stripped=2 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+
+========================================
+INITIAL NETWORK STRUCTURE
+========================================
+FIXED NETWORK | Connections: 6
+WEIGHT ADAPTIVE NETWORK | Connections: 6
+STRUCTURAL ADAPTIVE NETWORK | Connections: 6
+
+========================================
+PHASE 1: NETWORK TRAINING
+========================================
+
+Training: FIXED NETWORK
+
+Training: WEIGHT ADAPTIVE NETWORK
+
+Training: STRUCTURAL ADAPTIVE NETWORK
+
+[CONNECTION REMOVED] STRUCTURAL ADAPTIVE NETWORK: Input 0 -> Output 1
+
+[CONNECTION REMOVED] STRUCTURAL ADAPTIVE NETWORK: Input 2 -> Output 0
+
+[CONNECTION REMOVED] STRUCTURAL ADAPTIVE NETWORK: Input 1 -> Output 0
+
+========================================
+PHASE 2: FINAL PERFORMANCE
+========================================
+
+ FIXED NETWORK
+Accuracy: 100.0 %
+Initial Connections: 6
+Remaining Connections: 6
+Removed Connections: 0
+Pattern Results:
+A | Target: 0 | Predicted: 0 | Correct: True
+B | Target: 1 | Predicted: 1 | Correct: True
+C | Target: 1 | Predicted: 1 | Correct: True
+
+ WEIGHT ADAPTIVE NETWORK
+Accuracy: 100.0 %
+Initial Connections: 6
+Remaining Connections: 6
+Removed Connections: 0
+Pattern Results:
+A | Target: 0 | Predicted: 0 | Correct: True
+B | Target: 1 | Predicted: 1 | Correct: True
+C | Target: 1 | Predicted: 1 | Correct: True
+
+ STRUCTURAL ADAPTIVE NETWORK
+Accuracy: 100.0 %
+Initial Connections: 6
+Remaining Connections: 3
+Removed Connections: 3
+Pattern Results:
+A | Target: 0 | Predicted: 0 | Correct: True
+B | Target: 1 | Predicted: 1 | Correct: True
+C | Target: 1 | Predicted: 1 | Correct: True
+
+========================================
+PHASE 3: CONNECTION COMPARISON
+========================================
+
+ FIXED NETWORK
+[[1 1]
+ [1 1]
+ [1 1]]
+Final weights:
+[[0.8 0.1]
+ [0.1 0.8]
+ [0.1 0.8]]
+
+ WEIGHT ADAPTIVE NETWORK
+[[1 1]
+ [1 1]
+ [1 1]]
+Final weights:
+[[1.  0.1]
+ [0.1 1. ]
+ [0.1 1. ]]
+
+ STRUCTURAL ADAPTIVE NETWORK
+[[1 0]
+ [0 1]
+ [0 1]]
+Final weights:
+[[1.  0.1]
+ [0.1 1. ]
+ [0.1 1. ]]
+
+========================================
+FINAL RESEARCH COMPARISON
+========================================
+FIXED NETWORK | Accuracy: 100.0 % | Connections: 6
+WEIGHT ADAPTIVE NETWORK | Accuracy: 100.0 % | Connections: 6
+STRUCTURAL ADAPTIVE NETWORK | Accuracy: 100.0 % | Connections: 3
+--- [output 1 | display_data:text/plain] ---
+<Figure size 1400x500 with 3 Axes>
+[STRIPPED image/png payload: 36213 base64 chars]
+--- [output 2 | display_data:text/plain] ---
+<Figure size 1100x500 with 1 Axes>
+[STRIPPED image/png payload: 43265 base64 chars]
+--- [output 3 | stream:stdout] ---
+
+EXPERIMENT 008 COMPLETED.
+
+================================================================================
+CELL 08 | cell_08_synapse_exp009_forgetting.py | execution_count=None | lines=151 | images_stripped=1 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+=======================================================
+SYNAPSE OS — EXPERIMENT 009
+CONTINUAL LEARNING & CATASTROPHIC FORGETTING
+=======================================================
+
+PHASE 2: LEARNING TASK A
+Task A accuracy: 100.0 %
+Weights after Task A:
+[[ 0.    0.  ]
+ [-0.15  0.15]
+ [ 0.    0.  ]]
+
+PHASE 3: LEARNING TASK B
+Task B accuracy: 100.0 %
+Task A accuracy after Task B: 50.0 %
+
+Weights after Task B:
+[[-0.15  0.15]
+ [-0.15  0.15]
+ [ 0.    0.  ]]
+
+=======================================================
+FINAL RESEARCH RESULTS
+=======================================================
+Task A before new learning: 100.0 %
+Task A after new learning: 50.0 %
+Task B after new learning: 100.0 %
+Forgetting amount: 50.0 percentage points
+
+RESULT: Earlier task performance decreased.
+--- [output 1 | display_data:text/plain] ---
+<Figure size 900x500 with 1 Axes>
+[STRIPPED image/png payload: 26485 base64 chars]
+--- [output 2 | stream:stdout] ---
+
+EXPERIMENT 009 COMPLETED
+
+================================================================================
+CELL 09 | cell_09_synapse_exp010_population_growth.py | execution_count=None | lines=308 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+============================================================
+SYNAPSE OS — EXPERIMENT 010
+DYNAMIC NEURAL POPULATION GROWTH
+============================================================
+
+PHASE 1: PERFORMANCE RESULTS
+------------------------------------------------------------
+
+Fixed Population
+Accuracy: 50.00%
+Final neurons: 2
+Growth events: 0
+Neuron evaluations: 200
+
+Dynamic Population
+Accuracy: 100.00%
+Final neurons: 4
+Growth events: 2
+Neuron evaluations: 386
+
+Resource-Aware Population
+Accuracy: 100.00%
+Final neurons: 4
+Growth events: 2
+Neuron evaluations: 386
+
+============================================================
+PHASE 2: POPULATION COMPARISON
+============================================================
+Fixed Population          | Neurons:  2 | Growth:  0 | Evaluations: 200
+Dynamic Population        | Neurons:  4 | Growth:  2 | Evaluations: 386
+Resource-Aware Population | Neurons:  4 | Growth:  2 | Evaluations: 386
+
+============================================================
+PHASE 3: FINAL RESULT
+============================================================
+Dynamic vs Fixed accuracy difference: +50.00%
+Resource-Aware vs Fixed accuracy difference: +50.00%
+
+Experiment completed.
+Remember: this is a controlled toy simulation,
+not proof of autonomous intelligence.
+
+================================================================================
+CELL 10 | cell_10_synapse_exp010b_resource_constrained_growth.py | execution_count=None | lines=366 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+=================================================================
+SYNAPSE OS — EXPERIMENT 010B
+POPULATION GROWTH UNDER RESOURCE CONSTRAINTS
+=================================================================
+
+SYSTEM: Fixed
+Trial 01 | Accuracy:  17.50% | Neurons:  2 | Growth:  0 | Evaluations: 480
+Trial 02 | Accuracy:  17.50% | Neurons:  2 | Growth:  0 | Evaluations: 480
+Trial 03 | Accuracy:  21.25% | Neurons:  2 | Growth:  0 | Evaluations: 480
+Trial 04 | Accuracy:  18.75% | Neurons:  2 | Growth:  0 | Evaluations: 480
+Trial 05 | Accuracy:  12.50% | Neurons:  2 | Growth:  0 | Evaluations: 480
+Trial 06 | Accuracy:  21.25% | Neurons:  2 | Growth:  0 | Evaluations: 480
+Trial 07 | Accuracy:  17.50% | Neurons:  2 | Growth:  0 | Evaluations: 480
+Trial 08 | Accuracy:  13.75% | Neurons:  2 | Growth:  0 | Evaluations: 480
+Trial 09 | Accuracy:  18.75% | Neurons:  2 | Growth:  0 | Evaluations: 480
+Trial 10 | Accuracy:  16.25% | Neurons:  2 | Growth:  0 | Evaluations: 480
+
+SYSTEM: Dynamic
+Trial 01 | Accuracy:  75.00% | Neurons: 10 | Growth:  8 | Evaluations: 2160
+Trial 02 | Accuracy:  66.25% | Neurons: 10 | Growth:  8 | Evaluations: 2151
+Trial 03 | Accuracy:  67.50% | Neurons: 10 | Growth:  8 | Evaluations: 2190
+Trial 04 | Accuracy:  65.00% | Neurons: 10 | Growth:  8 | Evaluations: 2135
+Trial 05 | Accuracy:  61.25% | Neurons: 10 | Growth:  8 | Evaluations: 2173
+Trial 06 | Accuracy:  62.50% | Neurons: 10 | Growth:  8 | Evaluations: 2205
+Trial 07 | Accuracy:  62.50% | Neurons: 10 | Growth:  8 | Evaluations: 2188
+Trial 08 | Accuracy:  67.50% | Neurons: 10 | Growth:  8 | Evaluations: 2209
+Trial 09 | Accuracy:  71.25% | Neurons: 10 | Growth:  8 | Evaluations: 2187
+Trial 10 | Accuracy:  66.25% | Neurons: 10 | Growth:  8 | Evaluations: 2159
+
+SYSTEM: Resource-Aware-4
+Trial 01 | Accuracy:  33.75% | Neurons:  4 | Growth:  2 | Evaluations: 931
+Trial 02 | Accuracy:  38.75% | Neurons:  4 | Growth:  2 | Evaluations: 938
+Trial 03 | Accuracy:  33.75% | Neurons:  4 | Growth:  2 | Evaluations: 934
+Trial 04 | Accuracy:  37.50% | Neurons:  4 | Growth:  2 | Evaluations: 942
+Trial 05 | Accuracy:  21.25% | Neurons:  4 | Growth:  2 | Evaluations: 932
+Trial 06 | Accuracy:  38.75% | Neurons:  4 | Growth:  2 | Evaluations: 946
+Trial 07 | Accuracy:  31.25% | Neurons:  4 | Growth:  2 | Evaluations: 931
+Trial 08 | Accuracy:  32.50% | Neurons:  4 | Growth:  2 | Evaluations: 932
+Trial 09 | Accuracy:  36.25% | Neurons:  4 | Growth:  2 | Evaluations: 942
+Trial 10 | Accuracy:  31.25% | Neurons:  4 | Growth:  2 | Evaluations: 933
+
+SYSTEM: Resource-Aware-6
+Trial 01 | Accuracy:  53.75% | Neurons:  6 | Growth:  4 | Evaluations: 1372
+Trial 02 | Accuracy:  46.25% | Neurons:  6 | Growth:  4 | Evaluations: 1366
+Trial 03 | Accuracy:  50.00% | Neurons:  6 | Growth:  4 | Evaluations: 1378
+Trial 04 | Accuracy:  45.00% | Neurons:  6 | Growth:  4 | Evaluations: 1356
+Trial 05 | Accuracy:  37.50% | Neurons:  6 | Growth:  4 | Evaluations: 1371
+Trial 06 | Accuracy:  46.25% | Neurons:  6 | Growth:  4 | Evaluations: 1383
+Trial 07 | Accuracy:  45.00% | Neurons:  6 | Growth:  4 | Evaluations: 1367
+Trial 08 | Accuracy:  48.75% | Neurons:  6 | Growth:  4 | Evaluations: 1376
+Trial 09 | Accuracy:  53.75% | Neurons:  6 | Growth:  4 | Evaluations: 1377
+Trial 10 | Accuracy:  45.00% | Neurons:  6 | Growth:  4 | Evaluations: 1364
+
+=================================================================
+FINAL AGGREGATED RESULTS
+=================================================================
+
+Fixed
+Mean accuracy: 17.50%
+Accuracy standard deviation: 2.68
+Mean final neurons: 2.00
+Mean growth events: 0.00
+Mean neuron evaluations: 480.00
+
+Dynamic
+Mean accuracy: 66.50%
+Accuracy standard deviation: 3.98
+Mean final neurons: 10.00
+Mean growth events: 8.00
+Mean neuron evaluations: 2175.70
+
+Resource-Aware-4
+Mean accuracy: 33.50%
+Accuracy standard deviation: 4.90
+Mean final neurons: 4.00
+Mean growth events: 2.00
+Mean neuron evaluations: 936.10
+
+Resource-Aware-6
+Mean accuracy: 47.12%
+Accuracy standard deviation: 4.54
+Mean final neurons: 6.00
+Mean growth events: 4.00
+Mean neuron evaluations: 1371.00
+
+=================================================================
+RESOURCE LIMIT VERIFICATION
+=================================================================
+Fixed                  | Limit:  2 | Maximum observed:  2 | Limit respected: True
+Dynamic                | Limit: 10 | Maximum observed: 10 | Limit respected: True
+Resource-Aware-4       | Limit:  4 | Maximum observed:  4 | Limit respected: True
+Resource-Aware-6       | Limit:  6 | Maximum observed:  6 | Limit respected: True
+
+EXPERIMENT 010B COMPLETED.
+Results are preliminary toy-model evidence.
+
+================================================================================
+CELL 11 | cell_11_synapse_exp010c_a_lif_calibration.py | execution_count=None | lines=221 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+=================================================================
+SYNAPSE OS — EXPERIMENT 010C-A
+LIF CALIBRATION & RECOGNITION VERIFICATION
+=================================================================
+
+PHASE 1: LIF CALIBRATION
+-----------------------------------------------------------------
+Current: 0.50 | Spikes:   0 | Final voltage: 0.5000
+Current: 0.80 | Spikes:   0 | Final voltage: 0.8000
+Current: 0.95 | Spikes:   0 | Final voltage: 0.9500
+Current: 1.00 | Spikes:   0 | Final voltage: 1.0000
+Current: 1.05 | Spikes:   3 | Final voltage: 0.7831
+Current: 1.20 | Spikes:   5 | Final voltage: 0.7816
+Current: 1.50 | Spikes:   9 | Final voltage: 0.1500
+Current: 2.00 | Spikes:  14 | Final voltage: 0.3800
+
+PHASE 2: RECOGNITION BOUNDARY
+-----------------------------------------------------------------
+Distance: 0.00 | Current: 1.500 | Spikes:   9 | Recognized: True
+Distance: 0.10 | Current: 1.300 | Spikes:   7 | Recognized: True
+Distance: 0.20 | Current: 1.100 | Spikes:   4 | Recognized: True
+Distance: 0.25 | Current: 1.000 | Spikes:   0 | Recognized: False
+Distance: 0.30 | Current: 0.900 | Spikes:   0 | Recognized: False
+Distance: 0.40 | Current: 0.700 | Spikes:   0 | Recognized: False
+Distance: 0.50 | Current: 0.500 | Spikes:   0 | Recognized: False
+Distance: 0.60 | Current: 0.300 | Spikes:   0 | Recognized: False
+Distance: 0.70 | Current: 0.100 | Spikes:   0 | Recognized: False
+Distance: 0.75 | Current: 0.000 | Spikes:   0 | Recognized: False
+Distance: 0.80 | Current: 0.000 | Spikes:   0 | Recognized: False
+
+PHASE 3: EFFECTIVE RECOGNITION RANGE
+-----------------------------------------------------------------
+Configured radius: 0.7500
+Effective radius:  0.2497
+
+PHASE 4: RECOGNITION VERIFICATION
+-----------------------------------------------------------------
+Total test samples: 160
+Correct predictions: 117
+Recognition accuracy: 73.12%
+
+=================================================================
+EXPERIMENT 010C-A DIAGNOSTIC
+=================================================================
+WARNING: Effective recognition range is too narrow.
+Recognition verification: NEEDS INVESTIGATION
+
+EXPERIMENT 010C-A COMPLETED.
+
+================================================================================
+CELL 12 | cell_12_synapse_exp010c_a2_lif_calibration_corrected.py | execution_count=None | lines=215 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+==================================================
+PHASE 1: LIF VALIDATION
+==================================================
+Current: 0.500 | Spikes: 0
+Current: 0.800 | Spikes: 0
+Current: 0.950 | Spikes: 0
+Current: 1.000 | Spikes: 0
+Current: 1.001 | Spikes: 2
+Current: 1.050 | Spikes: 6
+Current: 1.200 | Spikes: 11
+Current: 1.500 | Spikes: 18
+Current: 2.000 | Spikes: 28
+Current: 3.000 | Spikes: 40
+
+Basic LIF checks: PASSED
+
+==================================================
+PHASE 2: RADIUS CALIBRATION
+==================================================
+Distance: 0.000 | Current: 3.0000 | Spikes: 40
+Distance: 0.100 | Current: 2.7333 | Spikes: 40
+Distance: 0.200 | Current: 2.4667 | Spikes: 33
+Distance: 0.500 | Current: 1.6667 | Spikes: 20
+Distance: 0.700 | Current: 1.1333 | Spikes: 9
+Distance: 0.749 | Current: 1.0027 | Spikes: 3
+Distance: 0.750 | Current: 1.0000 | Spikes: 0
+Distance: 0.751 | Current: 1.0000 | Spikes: 0
+Distance: 0.800 | Current: 1.0000 | Spikes: 0
+
+Radius boundary checks: PASSED
+
+==================================================
+PHASE 3: EFFECTIVE RADIUS
+==================================================
+Configured radius: 0.7500
+Measured radius:   0.7499
+Radius difference: 0.0001
+Effective radius check: PASSED
+
+==================================================
+PHASE 4: RECOGNITION TEST
+==================================================
+Total samples: 160
+Correct: 160
+Incorrect: 0
+Unrecognized: 0
+Accuracy: 100.00%
+
+==================================================
+FINAL VALIDATION
+==================================================
+LIF threshold checks: PASSED
+Radius boundary checks: PASSED
+Effective radius check: PASSED
+Recognition accuracy: 100.00%
+
+IMPORTANT:
+This is a prototype classifier using LIF spike responses.
+It is not yet a connected, learning SNN.
+Recognition accuracy alone does not prove neural learning.
+
+================================================================================
+CELL 13 | cell_13_synapse_exp010c_b_recognition_robustness.py | execution_count=None | lines=331 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+=================================================================
+PHASE 4: NOISE ROBUSTNESS
+=================================================================
+Noise: 0.15 | Accuracy: 100.00% | Incorrect: 0 | Rejected: 0 | Rejection: 0.00%
+Noise: 0.30 | Accuracy: 95.12% | Incorrect: 0 | Rejected: 78 | Rejection: 4.88%
+Noise: 0.50 | Accuracy: 67.31% | Incorrect: 0 | Rejected: 523 | Rejection: 32.69%
+Noise: 0.75 | Accuracy: 40.06% | Incorrect: 0 | Rejected: 959 | Rejection: 59.94%
+Noise: 1.00 | Accuracy: 25.25% | Incorrect: 13 | Rejected: 1183 | Rejection: 73.94%
+
+=================================================================
+PHASE 5: RANDOM SEED CONSISTENCY
+=================================================================
+Seed 00 | Accuracy: 95.25%
+Seed 01 | Accuracy: 95.69%
+Seed 02 | Accuracy: 95.69%
+Seed 03 | Accuracy: 95.56%
+Seed 04 | Accuracy: 95.62%
+Seed 05 | Accuracy: 96.19%
+Seed 06 | Accuracy: 95.44%
+Seed 07 | Accuracy: 95.75%
+Seed 08 | Accuracy: 94.69%
+Seed 09 | Accuracy: 95.56%
+
+Mean accuracy: 95.54
+Standard deviation: 0.37
+
+=================================================================
+PHASE 6: UNKNOWN INPUT REJECTION
+=================================================================
+Unknown 1 | Input: [0. 0.] | Result: REJECTED
+Unknown 2 | Input: [10. 10.] | Result: REJECTED
+Unknown 3 | Input: [-10.  10.] | Result: REJECTED
+Unknown 4 | Input: [ 0. 10.] | Result: REJECTED
+Unknown 5 | Input: [10.  0.] | Result: REJECTED
+Unknown 6 | Input: [-10. -10.] | Result: REJECTED
+
+Unknown rejection rate: 100.0 %
+
+=================================================================
+PHASE 7: CLOSE-CLASS CONFUSION
+=================================================================
+
+Confusion Matrix
+Columns 0-3 = predicted classes, 4 = rejected
+[[193   7   0   0   0]
+ [ 18 172  10   0   0]
+ [  0  12 184   4   0]
+ [  0   0  13 187   0]]
+
+Close-class accuracy: 92.0 %
+
+=================================================================
+EXPERIMENT 010C-B COMPLETE
+=================================================================
+This is a prototype classifier,
+not a connected learning SNN.
+No automatic learning or population growth
+is implemented in this experiment.
+
+================================================================================
+CELL 14 | cell_14_synapse_exp010c_c_recognition_decision.py | execution_count=None | lines=242 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+============================================================
+PHASE 1: ACCEPTED ACCURACY AND COVERAGE
+============================================================
+Noise 0.15 | Overall 100.00% | Coverage 100.00% | Accepted accuracy 100.00% | Wrong 0 | Rejected 0
+Noise 0.30 | Overall 95.25% | Coverage 95.25% | Accepted accuracy 100.00% | Wrong 0 | Rejected 76
+Noise 0.50 | Overall 66.94% | Coverage 66.94% | Accepted accuracy 100.00% | Wrong 0 | Rejected 529
+Noise 0.75 | Overall 39.88% | Coverage 39.94% | Accepted accuracy 99.84% | Wrong 1 | Rejected 961
+Noise 1.00 | Overall 23.69% | Coverage 24.44% | Accepted accuracy 96.93% | Wrong 12 | Rejected 1209
+
+============================================================
+PHASE 2: CONFIDENCE MARGIN
+============================================================
+Accepted predictions: 1525
+Mean score margin: 27.24
+Minimum score margin: 3
+Maximum score margin: 40
+Correct: 1525
+Incorrect: 0
+
+============================================================
+PHASE 3: DISTANCE RESPONSE PROFILE
+============================================================
+Distance: 0.00 | Spike score: 40
+Distance: 0.05 | Spike score: 40
+Distance: 0.10 | Spike score: 40
+Distance: 0.15 | Spike score: 40
+Distance: 0.20 | Spike score: 33
+Distance: 0.25 | Spike score: 33
+Distance: 0.30 | Spike score: 28
+Distance: 0.35 | Spike score: 28
+Distance: 0.40 | Spike score: 25
+Distance: 0.45 | Spike score: 22
+Distance: 0.50 | Spike score: 20
+Distance: 0.55 | Spike score: 18
+Distance: 0.60 | Spike score: 15
+Distance: 0.65 | Spike score: 12
+Distance: 0.70 | Spike score: 9
+Distance: 0.75 | Spike score: 0
+Distance: 0.80 | Spike score: 0
+
+============================================================
+PHASE 4: RANDOM UNKNOWN INPUTS
+============================================================
+Unknown samples: 5000
+Rejected: 4814
+Accepted: 186
+Unknown rejection rate: 96.28 %
+
+============================================================
+EXPERIMENT 010C-C COMPLETE
+============================================================
+This experiment evaluates decision behaviour.
+It does not implement learning.
+It does not modify prototypes.
+It does not implement population growth.
+
+================================================================================
+CELL 15 | cell_15_synapse_exp010c_d_false_acceptance_saturation.py | execution_count=None | lines=294 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+=================================================================
+PHASE 2: UNKNOWN INPUT REPRODUCTION
+=================================================================
+Total unknown: 5000
+Accepted: 186
+Rejected: 4814
+Rejection rate: 96.28 %
+
+=================================================================
+PHASE 3: ACCEPTED UNKNOWN DISTANCES
+=================================================================
+Mean nearest distance: 0.5197
+Minimum distance: 0.0319
+Maximum distance: 0.7495
+Mean spike score: 18.76
+Minimum spike score: 3
+Maximum spike score: 40
+Mean score margin: 18.76
+Minimum score margin: 3
+Maximum score margin: 40
+
+First 10 accepted unknown inputs:
+01 | Input: [3.057 3.395] | Class: 3 | Distance: 0.3988 | Score: 25 | Margin: 25
+02 | Input: [3.486 2.981] | Class: 3 | Distance: 0.4864 | Score: 22 | Margin: 22
+03 | Input: [3.017 2.958] | Class: 3 | Distance: 0.0459 | Score: 40 | Margin: 40
+04 | Input: [-3.559 -0.551] | Class: 0 | Distance: 0.7060 | Score: 8 | Margin: 8
+05 | Input: [ 4.273 -0.36 ] | Class: 4 | Distance: 0.4515 | Score: 22 | Margin: 22
+06 | Input: [-4.103 -0.154] | Class: 0 | Distance: 0.1849 | Score: 33 | Margin: 33
+07 | Input: [-3.025  3.664] | Class: 1 | Distance: 0.6644 | Score: 11 | Margin: 11
+08 | Input: [2.382 3.292] | Class: 3 | Distance: 0.6838 | Score: 10 | Margin: 10
+09 | Input: [-3.45  -3.045] | Class: 7 | Distance: 0.4525 | Score: 22 | Margin: 22
+10 | Input: [ 2.782 -2.389] | Class: 5 | Distance: 0.6486 | Score: 12 | Margin: 12
+
+=================================================================
+PHASE 4: DISTANCE BIN ANALYSIS
+=================================================================
+Distance 0.00-0.10 | Accepted unknowns: 5
+Distance 0.10-0.20 | Accepted unknowns: 6
+Distance 0.20-0.30 | Accepted unknowns: 8
+Distance 0.30-0.40 | Accepted unknowns: 26
+Distance 0.40-0.50 | Accepted unknowns: 26
+Distance 0.50-0.60 | Accepted unknowns: 41
+Distance 0.60-0.70 | Accepted unknowns: 56
+Distance 0.70-0.75 | Accepted unknowns: 18
+
+=================================================================
+PHASE 5: SPIKE SATURATION
+=================================================================
+Distance: 0.000 | Spike score: 40
+Distance: 0.025 | Spike score: 40
+Distance: 0.050 | Spike score: 40
+Distance: 0.075 | Spike score: 40
+Distance: 0.100 | Spike score: 40
+Distance: 0.125 | Spike score: 40
+Distance: 0.150 | Spike score: 40
+Distance: 0.175 | Spike score: 33
+Distance: 0.200 | Spike score: 33
+Distance: 0.225 | Spike score: 33
+Distance: 0.250 | Spike score: 33
+Distance: 0.275 | Spike score: 33
+Distance: 0.300 | Spike score: 28
+Distance: 0.325 | Spike score: 28
+Distance: 0.350 | Spike score: 28
+Distance: 0.375 | Spike score: 28
+Distance: 0.400 | Spike score: 25
+Distance: 0.425 | Spike score: 25
+Distance: 0.450 | Spike score: 22
+Distance: 0.475 | Spike score: 22
+Distance: 0.500 | Spike score: 20
+Distance: 0.525 | Spike score: 20
+Distance: 0.550 | Spike score: 18
+Distance: 0.575 | Spike score: 16
+Distance: 0.600 | Spike score: 15
+Distance: 0.625 | Spike score: 14
+Distance: 0.650 | Spike score: 12
+Distance: 0.675 | Spike score: 11
+Distance: 0.700 | Spike score: 9
+Distance: 0.725 | Spike score: 7
+Distance: 0.750 | Spike score: 0
+
+=================================================================
+PHASE 6: CLASS MIDPOINT TEST
+=================================================================
+Classes 0-1 | Midpoint [-3.5  1.5] | REJECTED | Distance 4.528 | Margin 0
+Classes 0-2 | Midpoint [-2.  2.] | REJECTED | Distance 5.099 | Margin 0
+Classes 0-3 | Midpoint [-0.5  1.5] | REJECTED | Distance 5.148 | Margin 0
+Classes 0-4 | Midpoint [0. 0.] | REJECTED | Distance 4.243 | Margin 0
+Classes 0-5 | Midpoint [-0.5 -1.5] | REJECTED | Distance 2.915 | Margin 0
+Classes 0-6 | Midpoint [-2. -2.] | REJECTED | Distance 1.414 | Margin 0
+Classes 0-7 | Midpoint [-3.5 -1.5] | REJECTED | Distance 1.581 | Margin 0
+Classes 1-2 | Midpoint [-1.5  3.5] | REJECTED | Distance 6.671 | Margin 0
+Classes 1-3 | Midpoint [0. 3.] | REJECTED | Distance 6.708 | Margin 0
+Classes 1-4 | Midpoint [0.5 1.5] | REJECTED | Distance 5.701 | Margin 0
+Classes 1-5 | Midpoint [0. 0.] | REJECTED | Distance 4.243 | Margin 0
+Classes 1-6 | Midpoint [-1.5 -0.5] | REJECTED | Distance 2.915 | Margin 0
+Classes 1-7 | Midpoint [-3.  0.] | REJECTED | Distance 3.000 | Margin 0
+Classes 2-3 | Midpoint [1.5 3.5] | REJECTED | Distance 7.906 | Margin 0
+Classes 2-4 | Midpoint [2. 2.] | REJECTED | Distance 7.071 | Margin 0
+Classes 2-5 | Midpoint [1.5 0.5] | REJECTED | Distance 5.701 | Margin 0
+Classes 2-6 | Midpoint [0. 0.] | REJECTED | Distance 4.243 | Margin 0
+Classes 2-7 | Midpoint [-1.5  0.5] | REJECTED | Distance 3.808 | Margin 0
+Classes 3-4 | Midpoint [3.5 1.5] | REJECTED | Distance 7.906 | Margin 0
+Classes 3-5 | Midpoint [3. 0.] | REJECTED | Distance 6.708 | Margin 0
+Classes 3-6 | Midpoint [ 1.5 -0.5] | REJECTED | Distance 5.148 | Margin 0
+Classes 3-7 | Midpoint [0. 0.] | REJECTED | Distance 4.243 | Margin 0
+Classes 4-5 | Midpoint [ 3.5 -1.5] | REJECTED | Distance 6.671 | Margin 0
+Classes 4-6 | Midpoint [ 2. -2.] | REJECTED | Distance 5.099 | Margin 0
+Classes 4-7 | Midpoint [ 0.5 -1.5] | REJECTED | Distance 3.808 | Margin 0
+Classes 5-6 | Midpoint [ 1.5 -3.5] | REJECTED | Distance 4.528 | Margin 0
+Classes 5-7 | Midpoint [ 0. -3.] | REJECTED | Distance 3.000 | Margin 0
+Classes 6-7 | Midpoint [-1.5 -3.5] | REJECTED | Distance 1.581 | Margin 0
+
+=================================================================
+EXPERIMENT 010C-D COMPLETE
+=================================================================
+False acceptance analysis: COMPLETE
+Distance analysis: COMPLETE
+Spike saturation analysis: COMPLETE
+Midpoint analysis: COMPLETE
+
+No learning rules were changed.
+No prototypes were modified.
+No population growth was implemented.
+
+================================================================================
+CELL 16 | cell_16_synapse_exp010c_e_temporal_resolution.py | execution_count=None | lines=290 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+======================================================================
+PHASE 3: TEMPORAL RESOLUTION COMPARISON
+======================================================================
+
+DT: 1.0
+Total distance samples: 75
+Unique spike scores: 19
+Repeated score positions: 56
+Maximum spike count: 40
+Minimum spike count: 5
+Monotonic response: True
+Mean first-spike latency: 9.72
+
+DT: 0.5
+Total distance samples: 75
+Unique spike scores: 27
+Repeated score positions: 48
+Maximum spike count: 44
+Minimum spike count: 5
+Monotonic response: True
+Mean first-spike latency: 9.4533
+
+DT: 0.1
+Total distance samples: 75
+Unique spike scores: 44
+Repeated score positions: 31
+Maximum spike count: 48
+Minimum spike count: 5
+Monotonic response: True
+Mean first-spike latency: 9.2533
+
+======================================================================
+PHASE 4: DISTANCE RESPONSE DETAIL
+======================================================================
+
+Distance: 0.000
+Current: 3.00000
+DT=1.00 | Spikes=40 | First latency=5.0
+DT=0.50 | Spikes=44 | First latency=4.5
+DT=0.10 | Spikes=48 | First latency=4.1000000000000005
+
+Distance: 0.050
+Current: 2.86667
+DT=1.00 | Spikes=40 | First latency=5.0
+DT=0.50 | Spikes=44 | First latency=4.5
+DT=0.10 | Spikes=46 | First latency=4.3
+
+Distance: 0.100
+Current: 2.73333
+DT=1.00 | Spikes=40 | First latency=5.0
+DT=0.50 | Spikes=40 | First latency=5.0
+DT=0.10 | Spikes=43 | First latency=4.6000000000000005
+
+Distance: 0.150
+Current: 2.60000
+DT=1.00 | Spikes=40 | First latency=5.0
+DT=0.50 | Spikes=40 | First latency=5.0
+DT=0.10 | Spikes=40 | First latency=4.9
+
+Distance: 0.200
+Current: 2.46667
+DT=1.00 | Spikes=33 | First latency=6.0
+DT=0.50 | Spikes=36 | First latency=5.5
+DT=0.10 | Spikes=38 | First latency=5.2
+
+Distance: 0.300
+Current: 2.20000
+DT=1.00 | Spikes=28 | First latency=7.0
+DT=0.50 | Spikes=30 | First latency=6.5
+DT=0.10 | Spikes=32 | First latency=6.1000000000000005
+
+Distance: 0.400
+Current: 1.93333
+DT=1.00 | Spikes=25 | First latency=8.0
+DT=0.50 | Spikes=26 | First latency=7.5
+DT=0.10 | Spikes=27 | First latency=7.300000000000001
+
+Distance: 0.500
+Current: 1.66667
+DT=1.00 | Spikes=20 | First latency=10.0
+DT=0.50 | Spikes=21 | First latency=9.5
+DT=0.10 | Spikes=21 | First latency=9.200000000000001
+
+Distance: 0.600
+Current: 1.40000
+DT=1.00 | Spikes=15 | First latency=13.0
+DT=0.50 | Spikes=15 | First latency=13.0
+DT=0.10 | Spikes=15 | First latency=12.600000000000001
+
+Distance: 0.700
+Current: 1.13333
+DT=1.00 | Spikes=9 | First latency=22.0
+DT=0.50 | Spikes=9 | First latency=21.5
+DT=0.10 | Spikes=9 | First latency=21.5
+
+Distance: 0.740
+Current: 1.02667
+DT=1.00 | Spikes=5 | First latency=37.0
+DT=0.50 | Spikes=5 | First latency=37.0
+DT=0.10 | Spikes=5 | First latency=36.6
+
+======================================================================
+PHASE 5: SCORE COLLISION ANALYSIS
+======================================================================
+
+DT: 1.0
+Number of repeated score groups: 13
+Score 40 | Distance range 0.000-0.170
+Score 33 | Distance range 0.180-0.290
+Score 28 | Distance range 0.300-0.380
+Score 25 | Distance range 0.390-0.440
+Score 22 | Distance range 0.450-0.490
+
+DT: 0.5
+Number of repeated score groups: 18
+Score 44 | Distance range 0.000-0.090
+Score 40 | Distance range 0.100-0.170
+Score 36 | Distance range 0.180-0.230
+Score 33 | Distance range 0.240-0.290
+Score 30 | Distance range 0.300-0.340
+
+DT: 0.1
+Number of repeated score groups: 29
+Score 48 | Distance range 0.000-0.010
+Score 47 | Distance range 0.020-0.030
+Score 46 | Distance range 0.040-0.050
+Score 45 | Distance range 0.060-0.070
+Score 44 | Distance range 0.080-0.090
+
+======================================================================
+PHASE 6: BOUNDARY VERIFICATION
+======================================================================
+
+DT: 1.0
+Inside radius spikes: 3
+At boundary spikes: 0
+Outside radius spikes: 0
+
+DT: 0.5
+Inside radius spikes: 3
+At boundary spikes: 0
+Outside radius spikes: 0
+
+DT: 0.1
+Inside radius spikes: 3
+At boundary spikes: 0
+Outside radius spikes: 0
+
+Boundary verification: PASSED
+
+======================================================================
+EXPERIMENT 010C-E COMPLETE
+======================================================================
+Temporal resolutions compared: [1.0, 0.5, 0.1]
+Distance sensitivity evaluated.
+Spike score collisions evaluated.
+First-spike latency evaluated.
+Recognition boundary verified.
+
+No learning rules changed.
+No prototypes changed.
+No population growth implemented.
+
+================================================================================
+CELL 17 | cell_17_synapse_exp010c_f_temporal_vs_spike_count.py | execution_count=None | lines=327 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+=================================================================
+SYNAPSE OS - EXPERIMENT 010C-F
+TEMPORAL ENCODING vs SPIKE-COUNT ENCODING
+=================================================================
+
+=================================================================
+NOISE LEVEL: 0.15
+=================================================================
+
+COUNT-BASED METHOD
+correct: 800
+wrong: 0
+rejected: 0
+ambiguous: 0
+coverage: 100.00
+accepted_accuracy: 100.00
+overall_accuracy: 100.00
+
+LATENCY-BASED METHOD
+correct: 800
+wrong: 0
+rejected: 0
+ambiguous: 0
+coverage: 100.00
+accepted_accuracy: 100.00
+overall_accuracy: 100.00
+
+DECISION AGREEMENT
+Inputs with unique decisions in both: 800
+Count vs latency agreement: 100.0 %
+
+=================================================================
+NOISE LEVEL: 0.3
+=================================================================
+
+COUNT-BASED METHOD
+correct: 763
+wrong: 0
+rejected: 37
+ambiguous: 0
+coverage: 95.38
+accepted_accuracy: 100.00
+overall_accuracy: 95.38
+
+LATENCY-BASED METHOD
+correct: 763
+wrong: 0
+rejected: 37
+ambiguous: 0
+coverage: 95.38
+accepted_accuracy: 100.00
+overall_accuracy: 95.38
+
+DECISION AGREEMENT
+Inputs with unique decisions in both: 763
+Count vs latency agreement: 100.0 %
+
+=================================================================
+NOISE LEVEL: 0.5
+=================================================================
+
+COUNT-BASED METHOD
+correct: 556
+wrong: 0
+rejected: 244
+ambiguous: 0
+coverage: 69.50
+accepted_accuracy: 100.00
+overall_accuracy: 69.50
+
+LATENCY-BASED METHOD
+correct: 556
+wrong: 0
+rejected: 244
+ambiguous: 0
+coverage: 69.50
+accepted_accuracy: 100.00
+overall_accuracy: 69.50
+
+DECISION AGREEMENT
+Inputs with unique decisions in both: 556
+Count vs latency agreement: 100.0 %
+
+=================================================================
+FINAL COMPARISON
+=================================================================
+Noise     Method      Overall     Coverage    Wrong     Rejected  Ambiguous 
+0.15      count       100.00      100.00      0         0         0         
+0.15      latency     100.00      100.00      0         0         0         
+0.3       count       95.38       95.38       0         37        0         
+0.3       latency     95.38       95.38       0         37        0         
+0.5       count       69.50       69.50       0         244       0         
+0.5       latency     69.50       69.50       0         244       0         
+
+=================================================================
+EXPERIMENT 010C-F COMPLETE
+=================================================================
+Timestep: 0.1
+Total simulated time: 200.0
+Prototype count: 8
+Noise levels: [0.15, 0.3, 0.5]
+
+No learning rules changed.
+No prototypes changed.
+No population growth implemented.
+No autonomous architecture modification.
+
+================================================================================
+CELL 18 | cell_18_synapse_exp010b_r_growth_validation_corrected.py | execution_count=None | lines=376 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+=================================================================
+SYNAPSE OS - EXPERIMENT 010B-R
+CORRECTED POPULATION GROWTH VALIDATION
+=================================================================
+
+TRAINING POPULATIONS
+-----------------------------------------------------------------
+
+FIXED_MAX_2
+Final neurons: 2
+Growth events: 2
+Training comparisons: 317
+Inference comparisons: 1600
+
+DYNAMIC_MAX_10
+Final neurons: 8
+Growth events: 8
+Training comparisons: 1214
+Inference comparisons: 6400
+
+BUDGET_MAX_4
+Final neurons: 4
+Growth events: 4
+Training comparisons: 627
+Inference comparisons: 3200
+
+BUDGET_MAX_6
+Final neurons: 6
+Growth events: 6
+Training comparisons: 926
+Inference comparisons: 4800
+
+=================================================================
+FINAL POPULATION COMPARISON
+=================================================================
+MODEL             ACC%      COVER%    CORRECT   WRONG   REJECT  NEURONS  GROWTH  
+FIXED_MAX_2       25.00     25.00     200       0       600     2        2       
+DYNAMIC_MAX_10    100.00    100.00    800       0       0       8        8       
+BUDGET_MAX_4      50.00     50.00     400       0       400     4        4       
+BUDGET_MAX_6      75.00     75.00     600       0       200     6        6       
+
+=================================================================
+COMPUTATIONAL COST ANALYSIS
+=================================================================
+
+FIXED_MAX_2
+Training comparisons: 317
+Inference comparisons: 1600
+Total comparisons: 1917
+Accuracy per neuron: 12.5
+
+DYNAMIC_MAX_10
+Training comparisons: 1214
+Inference comparisons: 6400
+Total comparisons: 7614
+Accuracy per neuron: 12.5
+
+BUDGET_MAX_4
+Training comparisons: 627
+Inference comparisons: 3200
+Total comparisons: 3827
+Accuracy per neuron: 12.5
+
+BUDGET_MAX_6
+Training comparisons: 926
+Inference comparisons: 4800
+Total comparisons: 5726
+Accuracy per neuron: 12.5
+
+=================================================================
+POPULATION CAPACITY VERIFICATION
+=================================================================
+FIXED_MAX_2 | Capacity: 2 | Actual: 2 | PASS: True
+DYNAMIC_MAX_10 | Capacity: 10 | Actual: 8 | PASS: True
+BUDGET_MAX_4 | Capacity: 4 | Actual: 4 | PASS: True
+BUDGET_MAX_6 | Capacity: 6 | Actual: 6 | PASS: True
+
+Capacity verification: PASSED
+
+=================================================================
+EXPERIMENT 010B-R COMPLETE
+=================================================================
+Corrected LIF mapping used.
+Population growth evaluated.
+Population caps verified.
+Training and inference costs recorded.
+No autonomous learning-rule evolution.
+No neural reproduction.
+No guardian system.
+
+================================================================================
+CELL 19 | cell_19_synapse_exp010b_s_multiseed_growth.py | execution_count=None | lines=450 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+====================================================================
+SYNAPSE OS - EXPERIMENT 010B-S
+MULTI-SEED POPULATION ROBUSTNESS & COST VALIDATION
+====================================================================
+
+VERIFYING ANALYTICAL LIF FORMULA
+Current: 1.001 | Analytical: 2 | Iterative: 2 | PASS: True
+Current: 1.05 | Analytical: 6 | Iterative: 6 | PASS: True
+Current: 1.2 | Analytical: 11 | Iterative: 11 | PASS: True
+Current: 1.5 | Analytical: 18 | Iterative: 18 | PASS: True
+Current: 2.0 | Analytical: 28 | Iterative: 28 | PASS: True
+Current: 3.0 | Analytical: 48 | Iterative: 48 | PASS: True
+
+RUNNING MULTI-SEED EXPERIMENTS
+Seed: 11 | Noise: 0.15 | Capacity: 2 | Accuracy: 25.0 | Neurons: 2
+Seed: 11 | Noise: 0.15 | Capacity: 4 | Accuracy: 50.0 | Neurons: 4
+Seed: 11 | Noise: 0.15 | Capacity: 6 | Accuracy: 75.0 | Neurons: 6
+Seed: 11 | Noise: 0.15 | Capacity: 8 | Accuracy: 100.0 | Neurons: 8
+Seed: 11 | Noise: 0.15 | Capacity: 10 | Accuracy: 100.0 | Neurons: 8
+Seed: 11 | Noise: 0.3 | Capacity: 2 | Accuracy: 23.75 | Neurons: 2
+Seed: 11 | Noise: 0.3 | Capacity: 4 | Accuracy: 47.19 | Neurons: 4
+Seed: 11 | Noise: 0.3 | Capacity: 6 | Accuracy: 70.0 | Neurons: 6
+Seed: 11 | Noise: 0.3 | Capacity: 8 | Accuracy: 94.06 | Neurons: 8
+Seed: 11 | Noise: 0.3 | Capacity: 10 | Accuracy: 94.06 | Neurons: 8
+Seed: 11 | Noise: 0.5 | Capacity: 2 | Accuracy: 16.56 | Neurons: 2
+Seed: 11 | Noise: 0.5 | Capacity: 4 | Accuracy: 31.56 | Neurons: 4
+Seed: 11 | Noise: 0.5 | Capacity: 6 | Accuracy: 48.75 | Neurons: 6
+Seed: 11 | Noise: 0.5 | Capacity: 8 | Accuracy: 62.19 | Neurons: 8
+Seed: 11 | Noise: 0.5 | Capacity: 10 | Accuracy: 62.19 | Neurons: 8
+Seed: 22 | Noise: 0.15 | Capacity: 2 | Accuracy: 25.0 | Neurons: 2
+Seed: 22 | Noise: 0.15 | Capacity: 4 | Accuracy: 50.0 | Neurons: 4
+Seed: 22 | Noise: 0.15 | Capacity: 6 | Accuracy: 75.0 | Neurons: 6
+Seed: 22 | Noise: 0.15 | Capacity: 8 | Accuracy: 100.0 | Neurons: 8
+Seed: 22 | Noise: 0.15 | Capacity: 10 | Accuracy: 100.0 | Neurons: 8
+Seed: 22 | Noise: 0.3 | Capacity: 2 | Accuracy: 23.75 | Neurons: 2
+Seed: 22 | Noise: 0.3 | Capacity: 4 | Accuracy: 48.12 | Neurons: 4
+Seed: 22 | Noise: 0.3 | Capacity: 6 | Accuracy: 72.19 | Neurons: 6
+Seed: 22 | Noise: 0.3 | Capacity: 8 | Accuracy: 95.94 | Neurons: 8
+Seed: 22 | Noise: 0.3 | Capacity: 10 | Accuracy: 95.94 | Neurons: 8
+Seed: 22 | Noise: 0.5 | Capacity: 2 | Accuracy: 16.25 | Neurons: 2
+Seed: 22 | Noise: 0.5 | Capacity: 4 | Accuracy: 33.12 | Neurons: 4
+Seed: 22 | Noise: 0.5 | Capacity: 6 | Accuracy: 51.56 | Neurons: 6
+Seed: 22 | Noise: 0.5 | Capacity: 8 | Accuracy: 69.06 | Neurons: 8
+Seed: 22 | Noise: 0.5 | Capacity: 10 | Accuracy: 69.06 | Neurons: 8
+Seed: 33 | Noise: 0.15 | Capacity: 2 | Accuracy: 25.0 | Neurons: 2
+Seed: 33 | Noise: 0.15 | Capacity: 4 | Accuracy: 50.0 | Neurons: 4
+Seed: 33 | Noise: 0.15 | Capacity: 6 | Accuracy: 75.0 | Neurons: 6
+Seed: 33 | Noise: 0.15 | Capacity: 8 | Accuracy: 100.0 | Neurons: 8
+Seed: 33 | Noise: 0.15 | Capacity: 10 | Accuracy: 100.0 | Neurons: 8
+Seed: 33 | Noise: 0.3 | Capacity: 2 | Accuracy: 24.06 | Neurons: 2
+Seed: 33 | Noise: 0.3 | Capacity: 4 | Accuracy: 48.44 | Neurons: 4
+Seed: 33 | Noise: 0.3 | Capacity: 6 | Accuracy: 71.88 | Neurons: 6
+Seed: 33 | Noise: 0.3 | Capacity: 8 | Accuracy: 94.69 | Neurons: 8
+Seed: 33 | Noise: 0.3 | Capacity: 10 | Accuracy: 94.69 | Neurons: 8
+Seed: 33 | Noise: 0.5 | Capacity: 2 | Accuracy: 18.75 | Neurons: 2
+Seed: 33 | Noise: 0.5 | Capacity: 4 | Accuracy: 35.31 | Neurons: 4
+Seed: 33 | Noise: 0.5 | Capacity: 6 | Accuracy: 51.56 | Neurons: 6
+Seed: 33 | Noise: 0.5 | Capacity: 8 | Accuracy: 65.94 | Neurons: 8
+Seed: 33 | Noise: 0.5 | Capacity: 10 | Accuracy: 65.94 | Neurons: 8
+Seed: 44 | Noise: 0.15 | Capacity: 2 | Accuracy: 25.0 | Neurons: 2
+Seed: 44 | Noise: 0.15 | Capacity: 4 | Accuracy: 50.0 | Neurons: 4
+Seed: 44 | Noise: 0.15 | Capacity: 6 | Accuracy: 75.0 | Neurons: 6
+Seed: 44 | Noise: 0.15 | Capacity: 8 | Accuracy: 100.0 | Neurons: 8
+Seed: 44 | Noise: 0.15 | Capacity: 10 | Accuracy: 100.0 | Neurons: 8
+Seed: 44 | Noise: 0.3 | Capacity: 2 | Accuracy: 24.06 | Neurons: 2
+Seed: 44 | Noise: 0.3 | Capacity: 4 | Accuracy: 48.12 | Neurons: 4
+Seed: 44 | Noise: 0.3 | Capacity: 6 | Accuracy: 72.19 | Neurons: 6
+Seed: 44 | Noise: 0.3 | Capacity: 8 | Accuracy: 95.62 | Neurons: 8
+Seed: 44 | Noise: 0.3 | Capacity: 10 | Accuracy: 95.62 | Neurons: 8
+Seed: 44 | Noise: 0.5 | Capacity: 2 | Accuracy: 17.5 | Neurons: 2
+Seed: 44 | Noise: 0.5 | Capacity: 4 | Accuracy: 36.56 | Neurons: 4
+Seed: 44 | Noise: 0.5 | Capacity: 6 | Accuracy: 52.19 | Neurons: 6
+Seed: 44 | Noise: 0.5 | Capacity: 8 | Accuracy: 69.06 | Neurons: 8
+Seed: 44 | Noise: 0.5 | Capacity: 10 | Accuracy: 69.06 | Neurons: 8
+Seed: 55 | Noise: 0.15 | Capacity: 2 | Accuracy: 25.0 | Neurons: 2
+Seed: 55 | Noise: 0.15 | Capacity: 4 | Accuracy: 50.0 | Neurons: 4
+Seed: 55 | Noise: 0.15 | Capacity: 6 | Accuracy: 75.0 | Neurons: 6
+Seed: 55 | Noise: 0.15 | Capacity: 8 | Accuracy: 100.0 | Neurons: 8
+Seed: 55 | Noise: 0.15 | Capacity: 10 | Accuracy: 100.0 | Neurons: 8
+Seed: 55 | Noise: 0.3 | Capacity: 2 | Accuracy: 24.38 | Neurons: 2
+Seed: 55 | Noise: 0.3 | Capacity: 4 | Accuracy: 47.5 | Neurons: 4
+Seed: 55 | Noise: 0.3 | Capacity: 6 | Accuracy: 72.19 | Neurons: 6
+Seed: 55 | Noise: 0.3 | Capacity: 8 | Accuracy: 96.25 | Neurons: 8
+Seed: 55 | Noise: 0.3 | Capacity: 10 | Accuracy: 96.25 | Neurons: 8
+Seed: 55 | Noise: 0.5 | Capacity: 2 | Accuracy: 18.12 | Neurons: 2
+Seed: 55 | Noise: 0.5 | Capacity: 4 | Accuracy: 33.75 | Neurons: 4
+Seed: 55 | Noise: 0.5 | Capacity: 6 | Accuracy: 51.88 | Neurons: 6
+Seed: 55 | Noise: 0.5 | Capacity: 8 | Accuracy: 70.94 | Neurons: 8
+Seed: 55 | Noise: 0.5 | Capacity: 10 | Accuracy: 70.94 | Neurons: 8
+
+====================================================================
+AGGREGATED RESULTS ACROSS FIVE SEEDS
+====================================================================
+NOISE    CAP   ACC MEAN   ACC STD   COVER     NEURONS  GROWTH   
+0.15     2     25.00      0.00      25.00     2.00     2.00     
+0.15     4     50.00      0.00      50.00     4.00     4.00     
+0.15     6     75.00      0.00      75.00     6.00     6.00     
+0.15     8     100.00     0.00      100.00    8.00     8.00     
+0.15     10    100.00     0.00      100.00    8.00     8.00     
+0.3      2     24.00      0.23      24.00     2.00     2.00     
+0.3      4     47.88      0.46      47.88     4.00     4.00     
+0.3      6     71.69      0.85      71.69     6.00     6.00     
+0.3      8     95.31      0.81      95.31     8.00     8.00     
+0.3      10    95.31      0.81      95.31     8.00     8.00     
+0.5      2     17.44      0.94      17.44     2.00     2.00     
+0.5      4     34.06      1.73      34.06     4.00     4.00     
+0.5      6     51.19      1.24      51.19     6.00     6.00     
+0.5      8     67.44      3.08      67.44     8.00     8.00     
+0.5      10    67.44      3.08      67.44     8.00     8.00     
+
+====================================================================
+RESOURCE ACCOUNTING
+====================================================================
+
+Capacity: 2
+Mean training comparisons: 316.6
+Mean inference comparisons: 640.0
+Equivalent LIF update steps: 1280000
+
+Capacity: 4
+Mean training comparisons: 627.2
+Mean inference comparisons: 1280.0
+Equivalent LIF update steps: 2560000
+
+Capacity: 6
+Mean training comparisons: 930.0
+Mean inference comparisons: 1920.0
+Equivalent LIF update steps: 3840000
+
+Capacity: 8
+Mean training comparisons: 1214.0
+Mean inference comparisons: 2560.0
+Equivalent LIF update steps: 5120000
+
+Capacity: 10
+Mean training comparisons: 1214.0
+Mean inference comparisons: 2560.0
+Equivalent LIF update steps: 5120000
+
+====================================================================
+FINAL VALIDATION
+====================================================================
+LIF analytical formula: VERIFIED
+Population capacity respected: True
+Random seeds tested: 5
+Noise levels tested: 3
+Population capacities tested: 5
+Total configurations: 75
+
+EXPERIMENT 010B-S COMPLETE
+No autonomous learning-rule evolution.
+No neural reproduction.
+No guardian system.
+No autonomous role reassignment.
+
+================================================================================
+CELL 20 | cell_20_synapse_exp011a_signal_propagation.py | execution_count=None | lines=198 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+============================================================
+SYNAPSE OS - EXPERIMENT 011A
+CONNECTED SNN: SIGNAL PROPAGATION
+============================================================
+
+PHASE 1: DISCONNECTED CONTROL
+A Spikes: [31.0, 53.0]
+B Spikes: []
+C Spikes: []
+
+PHASE 2: CONNECTED NETWORK
+A Spikes: [31.0, 53.0]
+B Spikes: [38.0, 57.0]
+C Spikes: [45.0, 61.0]
+
+PHASE 3: PROPAGATION ANALYSIS
+
+Connection: A -> B
+Source spikes: 2
+Target spikes: 2
+First source spike: 31.0
+First target spike: 38.0
+First-spike delay: 7.0
+
+Connection: B -> C
+Source spikes: 2
+Target spikes: 2
+First source spike: 38.0
+First target spike: 45.0
+First-spike delay: 7.0
+
+PHASE 4: VALIDATION
+Disconnected control: True
+Connected propagation: True
+Temporal order: True
+
+EXPERIMENT 011A: PASS
+
+IMPORTANT:
+No STDP implemented.
+No autonomous learning.
+No structural growth.
+Synaptic weight is fixed.
+============================================================
+
+================================================================================
+CELL 21 | cell_21_synapse_exp011b_weight_sensitivity.py | execution_count=None | lines=168 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+=================================================================
+SYNAPSE OS - EXPERIMENT 011B
+SYNAPTIC WEIGHT SENSITIVITY & PROPAGATION
+=================================================================
+
+WEIGHT SWEEP
+-----------------------------------------------------------------
+Weight    A spikes    B spikes    C spikes    Propagation
+1         2           0           0           NONE
+2         2           0           0           NONE
+3         2           0           0           NONE
+4         2           1           0           PARTIAL
+5         2           1           0           PARTIAL
+6         2           2           2           FULL
+8         2           2           2           FULL
+10        2           3           5           FULL
+
+FIRST SPIKE TIMING
+-----------------------------------------------------------------
+
+Weight: 1
+A : [31.0, 53.0]
+B : []
+C : []
+
+Weight: 2
+A : [31.0, 53.0]
+B : []
+C : []
+
+Weight: 3
+A : [31.0, 53.0]
+B : []
+C : []
+
+Weight: 4
+A : [31.0, 53.0]
+B : [59.0]
+C : []
+
+Weight: 5
+A : [31.0, 53.0]
+B : [56.0]
+C : []
+
+Weight: 6
+A : [31.0, 53.0]
+B : [38.0, 57.0]
+C : [45.0, 61.0]
+A -> B delay: 7.0
+B -> C delay: 7.0
+
+Weight: 8
+A : [31.0, 53.0]
+B : [35.0, 55.0]
+C : [39.0, 57.0]
+A -> B delay: 4.0
+B -> C delay: 4.0
+
+Weight: 10
+A : [31.0, 53.0]
+B : [34.0, 54.0, 58.0]
+C : [37.0, 55.0, 59.0]
+A -> B delay: 3.0
+B -> C delay: 3.0
+
+VALIDATION
+-----------------------------------------------------------------
+Weight: 1 | Full propagation: False
+Weight: 2 | Full propagation: False
+Weight: 3 | Full propagation: False
+Weight: 4 | Full propagation: False
+Weight: 5 | Full propagation: False
+Weight: 6 | Full propagation: True
+Weight: 8 | Full propagation: True
+Weight: 10 | Full propagation: True
+
+EXPERIMENT 011B COMPLETE
+Weights were fixed during each individual run.
+No STDP or autonomous learning.
+No structural modification.
+=================================================================
+
+================================================================================
+CELL 22 | cell_22_synapse_exp011c_activity_dependent_learning.py | execution_count=None | lines=257 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+=================================================================
+SYNAPSE OS - EXPERIMENT 011C
+ACTIVITY-DEPENDENT SYNAPTIC LEARNING
+=================================================================
+
+PHASE 1: LEARNING
+Initial A->B weight: 3.0
+Initial B->C weight: 3.0
+Final A->B weight: 6.3825
+Final B->C weight: 6.3825
+Training pairings: 40
+
+PHASE 2: WEIGHTS FROZEN
+A->B: 6.3825
+B->C: 6.3825
+
+PHASE 3: FIXED INITIAL NETWORK
+A: [31.0, 53.0]
+B: []
+C: []
+
+PHASE 4: LEARNED NETWORK
+A: [31.0, 53.0]
+B: [55.0]
+C: []
+
+PHASE 5: VALIDATION
+Weights changed: True
+Initial full propagation: False
+Learned full propagation: False
+A->B first delay: 24.0
+
+EXPERIMENT 011C: LEARNING PASS, PROPAGATION FAIL
+Weights changed, but full propagation was not achieved.
+
+IMPORTANT:
+STDP rule was predefined.
+Training activity was externally specified.
+No autonomous learning-rule evolution.
+No structural growth or neuron creation.
+=================================================================
+
+================================================================================
+CELL 23 | cell_23_synapse_unified_exp002_architecture.py | execution_count=None | lines=1439 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+============================================================================
+SYNAPSE OS - EXPERIMENT 002
+FINAL UNIFIED NEURAL ARCHITECTURE VALIDATION
+============================================================================
+Seeds: [11, 22, 33]
+Modes: 5
+Maximum hidden population: 24
+Classes: 8
+
+============================================================================
+MODE: FULL_ADAPTIVE
+============================================================================
+
+Running seed: 11
+Population: 9 -> 19
+Task A before: 100.0 %
+Task A after: 100.0 %
+Task B: 15.0 %
+Forgetting: 0.0 percentage points
+Reproduction: 22 | STDP: 6541 | Replay: 80
+Exact inheritance: 100.0 %
+Connections: 580 | Runtime: 0.56 seconds
+
+Running seed: 22
+Population: 7 -> 18
+Task A before: 100.0 %
+Task A after: 100.0 %
+Task B: 75.0 %
+Forgetting: 0.0 percentage points
+Reproduction: 24 | STDP: 6466 | Replay: 80
+Exact inheritance: 100.0 %
+Connections: 565 | Runtime: 0.42 seconds
+
+Running seed: 33
+Population: 9 -> 21
+Task A before: 99.0 %
+Task A after: 100.0 %
+Task B: 9.0 %
+Forgetting: -1.0 percentage points
+Reproduction: 25 | STDP: 7215 | Replay: 80
+Exact inheritance: 100.0 %
+Connections: 645 | Runtime: 0.4 seconds
+
+============================================================================
+MODE: NO_REPLAY
+============================================================================
+
+Running seed: 11
+Population: 9 -> 19
+Task A before: 100.0 %
+Task A after: 100.0 %
+Task B: 37.0 %
+Forgetting: 0.0 percentage points
+Reproduction: 22 | STDP: 3528 | Replay: 0
+Exact inheritance: 100.0 %
+Connections: 562 | Runtime: 0.32 seconds
+
+Running seed: 22
+Population: 7 -> 19
+Task A before: 100.0 %
+Task A after: 100.0 %
+Task B: 75.0 %
+Forgetting: 0.0 percentage points
+Reproduction: 24 | STDP: 3503 | Replay: 0
+Exact inheritance: 100.0 %
+Connections: 592 | Runtime: 0.35 seconds
+
+Running seed: 33
+Population: 9 -> 20
+Task A before: 99.0 %
+Task A after: 100.0 %
+Task B: 20.0 %
+Forgetting: -1.0 percentage points
+Reproduction: 25 | STDP: 3531 | Replay: 0
+Exact inheritance: 100.0 %
+Connections: 610 | Runtime: 0.33 seconds
+
+============================================================================
+MODE: FIXED_POPULATION
+============================================================================
+
+Running seed: 11
+Population: 4 -> 4
+Task A before: 73.0 %
+Task A after: 98.0 %
+Task B: 0.0 %
+Forgetting: -25.0 percentage points
+Reproduction: 0 | STDP: 1361 | Replay: 80
+Exact inheritance: 100.0 %
+Connections: 102 | Runtime: 0.34 seconds
+
+Running seed: 22
+Population: 4 -> 4
+Task A before: 86.0 %
+Task A after: 98.0 %
+Task B: 0.0 %
+Forgetting: -12.0 percentage points
+Reproduction: 0 | STDP: 1317 | Replay: 80
+Exact inheritance: 100.0 %
+Connections: 95 | Runtime: 0.34 seconds
+
+Running seed: 33
+Population: 4 -> 4
+Task A before: 79.0 %
+Task A after: 99.0 %
+Task B: 0.0 %
+Forgetting: -20.0 percentage points
+Reproduction: 0 | STDP: 1320 | Replay: 80
+Exact inheritance: 100.0 %
+Connections: 97 | Runtime: 0.36 seconds
+
+============================================================================
+MODE: NO_STDP
+============================================================================
+
+Running seed: 11
+Population: 9 -> 15
+Task A before: 100.0 %
+Task A after: 87.0 %
+Task B: 55.0 %
+Forgetting: 13.0 percentage points
+Reproduction: 23 | STDP: 0 | Replay: 80
+Exact inheritance: 100.0 %
+Connections: 472 | Runtime: 0.38 seconds
+
+Running seed: 22
+Population: 7 -> 18
+Task A before: 100.0 %
+Task A after: 99.0 %
+Task B: 55.0 %
+Forgetting: 1.0 percentage points
+Reproduction: 27 | STDP: 0 | Replay: 80
+Exact inheritance: 100.0 %
+Connections: 586 | Runtime: 0.37 seconds
+
+Running seed: 33
+Population: 7 -> 19
+Task A before: 99.0 %
+Task A after: 99.0 %
+Task B: 29.0 %
+Forgetting: 0.0 percentage points
+Reproduction: 25 | STDP: 0 | Replay: 80
+Exact inheritance: 100.0 %
+Connections: 593 | Runtime: 0.38 seconds
+
+============================================================================
+MODE: NO_STRUCTURAL
+============================================================================
+
+Running seed: 11
+Population: 11 -> 24
+Task A before: 100.0 %
+Task A after: 100.0 %
+Task B: 18.0 %
+Forgetting: 0.0 percentage points
+Reproduction: 20 | STDP: 6811 | Replay: 80
+Exact inheritance: 100.0 %
+Connections: 716 | Runtime: 0.42 seconds
+
+Running seed: 22
+Population: 11 -> 24
+Task A before: 100.0 %
+Task A after: 100.0 %
+Task B: 99.0 %
+Forgetting: 0.0 percentage points
+Reproduction: 20 | STDP: 6221 | Replay: 80
+Exact inheritance: 100.0 %
+Connections: 718 | Runtime: 0.61 seconds
+
+Running seed: 33
+Population: 14 -> 24
+Task A before: 99.0 %
+Task A after: 100.0 %
+Task B: 0.0 %
+Forgetting: -1.0 percentage points
+Reproduction: 20 | STDP: 7043 | Replay: 80
+Exact inheritance: 100.0 %
+Connections: 710 | Runtime: 0.78 seconds
+
+============================================================================
+FINAL COMPARATIVE RESULTS
+============================================================================
+
+MODE: FULL_ADAPTIVE
+Mean Task A after                      100.00%
+Mean Task B after                       33.00%
+Mean forgetting                         -0.33 pp
+Mean final population                   19.33
+Mean connections                       596.67
+Mean runtime                             0.46 sec
+Unknown rejection                      100.00%
+Noise 0.15: accuracy=66.50% | coverage=97.67%
+Noise 0.30: accuracy=64.33% | coverage=98.00%
+Noise 0.50: accuracy=63.00% | coverage=95.17%
+
+MODE: NO_REPLAY
+Mean Task A after                      100.00%
+Mean Task B after                       44.00%
+Mean forgetting                         -0.33 pp
+Mean final population                   19.33
+Mean connections                       588.00
+Mean runtime                             0.33 sec
+Unknown rejection                      100.00%
+Noise 0.15: accuracy=71.83% | coverage=99.50%
+Noise 0.30: accuracy=70.67% | coverage=99.00%
+Noise 0.50: accuracy=66.17% | coverage=95.33%
+
+MODE: FIXED_POPULATION
+Mean Task A after                       98.33%
+Mean Task B after                        0.00%
+Mean forgetting                        -19.00 pp
+Mean final population                    4.00
+Mean connections                        98.00
+Mean runtime                             0.35 sec
+Unknown rejection                      100.00%
+Noise 0.15: accuracy=49.33% | coverage=49.50%
+Noise 0.30: accuracy=47.33% | coverage=47.67%
+Noise 0.50: accuracy=43.50% | coverage=46.33%
+
+MODE: NO_STDP
+Mean Task A after                       95.00%
+Mean Task B after                       46.33%
+Mean forgetting                          4.67 pp
+Mean final population                   17.33
+Mean connections                       550.33
+Mean runtime                             0.37 sec
+Unknown rejection                      100.00%
+Noise 0.15: accuracy=71.83% | coverage=90.33%
+Noise 0.30: accuracy=70.00% | coverage=89.67%
+Noise 0.50: accuracy=62.33% | coverage=81.00%
+
+MODE: NO_STRUCTURAL
+Mean Task A after                      100.00%
+Mean Task B after                       39.00%
+Mean forgetting                         -0.33 pp
+Mean final population                   24.00
+Mean connections                       714.67
+Mean runtime                             0.60 sec
+Unknown rejection                      100.00%
+Noise 0.15: accuracy=70.17% | coverage=97.33%
+Noise 0.30: accuracy=68.67% | coverage=96.17%
+Noise 0.50: accuracy=65.50% | coverage=93.67%
+
+============================================================================
+INTEGRATED SYSTEM AUDIT
+============================================================================
+Reproduction events: 71
+STDP updates: 20222
+Causal STDP updates: 17303
+Anti-causal STDP updates: 2919
+Memory replay events: 240
+Connections created: 0
+Connections pruned: 0
+Duplicate neurons pruned: 27
+Exact inheritance: 71 / 71
+Homeostasis updates: 13222
+Role updates: 13293
+Neuron evaluations: 64858
+Equivalent LIF timestep updates: 4975152
+
+============================================================================
+VALIDATION CHECKS
+============================================================================
+PASS | All comparison runs completed
+PASS | Population growth observed
+PASS | Population cap respected
+PASS | Reproduction executed
+PASS | Exact inheritance audited
+PASS | Causal STDP executed
+PASS | Anti-causal STDP executed
+PASS | Memory replay executed
+PASS | Homeostasis executed
+PASS | Dynamic role assignment executed
+PASS | Resource accounting available
+PASS | Multiple seeds completed
+
+STRUCTURAL ACTIVITY
+Connection creation: NOT OBSERVED
+Connection pruning: NOT TRIGGERED
+Duplicate pruning: OBSERVED
+
+Total wall-clock runtime: 12.74 seconds
+
+============================================================================
+SCIENTIFIC LIMITATIONS
+============================================================================
+- The benchmark uses a small synthetic 2D classification task.
+- The input encoder uses predefined radial basis features.
+- Output learning uses supervised target feedback.
+- STDP is pair-based and applied to input-hidden synapses.
+- Reproduction is triggered by prediction errors.
+- Mutation is predefined Gaussian perturbation.
+- Memory replay stores examples, not semantic abstractions.
+- Dynamic roles are assigned using programmed fitness rules.
+- Unknown rejection only detects zero-output cases.
+- The fixed baseline uses the same task and training data.
+- This experiment does not test natural language understanding.
+- No autonomous invention of learning rules is implemented.
+- No claim of biological reproduction or general intelligence.
+- A successful benchmark does not prove scientific novelty.
+
+============================================================================
+EXPERIMENT 002 COMPLETE
+============================================================================
+
+================================================================================
+CELL 24 | cell_24_nie_exp001_recurrent_core.py | execution_count=None | lines=516 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+=================================================================
+NEURAL INTELLIGENCE ENGINE
+EXPERIMENT 001 — RECURRENT NEURAL CORE
+=================================================================
+
+INITIAL ARCHITECTURE
+-----------------------------------------------------------------
+Total neurons: 40
+Excitatory neurons: 32
+Inhibitory neurons: 8
+Initial connections: 313
+
+PHASE 1: BASELINE NEURAL ACTIVITY
+-----------------------------------------------------------------
+Input A | Total spikes: 33 | Non-input spikes: 9
+Input B | Total spikes: 29 | Non-input spikes: 5
+Input C | Total spikes: 35 | Non-input spikes: 7
+Input D | Total spikes: 31 | Non-input spikes: 4
+
+PHASE 2: EXPERIENCE-BASED STDP LEARNING
+-----------------------------------------------------------------
+Epoch 05 | Spikes: 128 | STDP updates: 200
+Epoch 10 | Spikes: 128 | STDP updates: 398
+Epoch 15 | Spikes: 130 | STDP updates: 603
+
+PHASE 3: POST-TRAINING ACTIVITY
+-----------------------------------------------------------------
+Input A | Total spikes: 33 | Non-input spikes: 9
+Input B | Total spikes: 29 | Non-input spikes: 5
+Input C | Total spikes: 35 | Non-input spikes: 7
+Input D | Total spikes: 33 | Non-input spikes: 5
+
+PHASE 4: NETWORK AUDIT
+-----------------------------------------------------------------
+Initial connections: 313
+Final connections: 313
+Changed synapses: 7
+Total STDP updates: 603
+Homeostasis updates: 600
+Total neural spikes: 2188
+Total simulation steps: 2720
+Mean synaptic weight: 0.56505
+Mean threshold: 0.98898
+
+PHASE 5: NEURAL RESPONSE COMPARISON
+-----------------------------------------------------------------
+A | Before: 33 spikes | After: 33 spikes | Response similarity: 1.0000
+B | Before: 29 spikes | After: 29 spikes | Response similarity: 1.0000
+C | Before: 35 spikes | After: 35 spikes | Response similarity: 1.0000
+D | Before: 31 spikes | After: 33 spikes | Response similarity: 0.9947
+
+=================================================================
+EXPERIMENT 001 FINAL REPORT
+=================================================================
+Recurrent connections: PRESENT
+Synaptic weight adaptation: OBSERVED
+Excitatory neurons: 32
+Inhibitory neurons: 8
+Network stability: CHECK SPIKE COUNTS AND WEIGHT BOUNDS
+Runtime: 0.252 seconds
+=================================================================
+EXPERIMENT 001 FINISHED
+=================================================================
+
+================================================================================
+CELL 25 | cell_25_nie_exp002_learning_stability.py | execution_count=None | lines=591 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+==================================================================
+NEURAL INTELLIGENCE ENGINE
+EXPERIMENT 002 — NEURAL LEARNING & STABILITY VALIDATION
+==================================================================
+
+==================================================================
+RANDOM SEED: 11
+==================================================================
+
+PHASE 1 — BASELINE
+AB vs BA separation: 0.00000
+AA vs BB separation: 0.00000
+
+PHASE 2 — STDP ON
+  Trial  40/120 | Spikes: 0
+  Trial  80/120 | Spikes: 0
+  Trial 120/120 | Spikes: 31
+
+PHASE 3 — STDP OFF CONTROL
+  Trial  40/120 | Spikes: 0
+  Trial  80/120 | Spikes: 0
+  Trial 120/120 | Spikes: 0
+
+PHASE 4 — RESULTS
+Baseline AB/BA separation : 0.00000
+STDP ON AB/BA separation  : 0.74536
+STDP OFF separation       : 0.00000
+
+Baseline AA/BB separation : 0.00000
+STDP ON AA/BB separation  : 0.75693
+STDP OFF AA/BB separation: 0.00000
+
+PHASE 5 — NETWORK AUDIT
+
+STDP ON
+connections         : 418
+changed             : 0
+mean_weight         : 0.0413105342509721
+min_threshold       : 0.7120000000000051
+max_threshold       : 0.7320000000000042
+mean_rate           : 0.001591435185185185
+silent_fraction     : 0.9427083333333334
+mean_spikes         : 2.75
+
+STDP OFF
+connections         : 418
+changed             : 0
+mean_weight         : 0.0413105342509721
+min_threshold       : 1.0
+max_threshold       : 1.0
+mean_rate           : 0.0
+silent_fraction     : 1.0
+mean_spikes         : 0.0
+
+==================================================================
+RANDOM SEED: 22
+==================================================================
+
+PHASE 1 — BASELINE
+AB vs BA separation: 0.00000
+AA vs BB separation: 0.00000
+
+PHASE 2 — STDP ON
+  Trial  40/120 | Spikes: 0
+  Trial  80/120 | Spikes: 0
+  Trial 120/120 | Spikes: 13
+
+PHASE 3 — STDP OFF CONTROL
+  Trial  40/120 | Spikes: 0
+  Trial  80/120 | Spikes: 0
+  Trial 120/120 | Spikes: 0
+
+PHASE 4 — RESULTS
+Baseline AB/BA separation : 0.00000
+STDP ON AB/BA separation  : 0.71744
+STDP OFF separation       : 0.00000
+
+Baseline AA/BB separation : 0.00000
+STDP ON AA/BB separation  : 0.71279
+STDP OFF AA/BB separation: 0.00000
+
+PHASE 5 — NETWORK AUDIT
+
+STDP ON
+connections         : 417
+changed             : 0
+mean_weight         : 0.04196719034632912
+min_threshold       : 0.7120000000000051
+max_threshold       : 0.7231111111111157
+mean_rate           : 0.0020254629629629633
+silent_fraction     : 0.9270833333333334
+mean_spikes         : 3.5
+
+STDP OFF
+connections         : 417
+changed             : 0
+mean_weight         : 0.04196719034632912
+min_threshold       : 1.0
+max_threshold       : 1.0
+mean_rate           : 0.0
+silent_fraction     : 1.0
+mean_spikes         : 0.0
+
+==================================================================
+RANDOM SEED: 33
+==================================================================
+
+PHASE 1 — BASELINE
+AB vs BA separation: 0.00000
+AA vs BB separation: 0.00000
+
+PHASE 2 — STDP ON
+  Trial  40/120 | Spikes: 0
+  Trial  80/120 | Spikes: 0
+  Trial 120/120 | Spikes: 19
+
+PHASE 3 — STDP OFF CONTROL
+  Trial  40/120 | Spikes: 0
+  Trial  80/120 | Spikes: 0
+  Trial 120/120 | Spikes: 0
+
+PHASE 4 — RESULTS
+Baseline AB/BA separation : 0.00000
+STDP ON AB/BA separation  : 1.00000
+STDP OFF separation       : 0.00000
+
+Baseline AA/BB separation : 0.00000
+STDP ON AA/BB separation  : 0.71071
+STDP OFF AA/BB separation: 0.00000
+
+PHASE 5 — NETWORK AUDIT
+
+STDP ON
+connections         : 449
+changed             : 0
+mean_weight         : 0.04405811056443613
+min_threshold       : 0.7120000000000051
+max_threshold       : 0.7231111111111157
+mean_rate           : 0.0011574074074074076
+silent_fraction     : 0.9583333333333334
+mean_spikes         : 2.0
+
+STDP OFF
+connections         : 449
+changed             : 0
+mean_weight         : 0.04405811056443613
+min_threshold       : 1.0
+max_threshold       : 1.0
+mean_rate           : 0.0
+silent_fraction     : 1.0
+mean_spikes         : 0.0
+
+==================================================================
+FINAL MULTI-SEED VALIDATION REPORT
+==================================================================
+
+AB vs BA SEQUENCE SEPARATION
+Baseline : 0.00000 +/- 0.00000
+STDP ON  : 0.82093 +/- 0.12713
+STDP OFF : 0.00000 +/- 0.00000
+
+STDP EFFECT OVER CONTROL
+Mean difference: 0.82093
+Positive seeds: 3/3
+
+NOVEL SEQUENCE COMPARISON: AA vs BB
+Seed 11 | Baseline 0.0000 | STDP 0.7569 | Control 0.0000
+Seed 22 | Baseline 0.0000 | STDP 0.7128 | Control 0.0000
+Seed 33 | Baseline 0.0000 | STDP 0.7107 | Control 0.0000
+
+STABILITY
+Mean firing rate: 0.00159
+Silent neuron fraction: 0.943
+No obvious population-wide activity collapse detected.
+
+PRELIMINARY RESULT:
+STDP shows a positive sequence-separation effect.
+Further statistical and robustness validation is required.
+
+EXPERIMENT 002 FINISHED
+==================================================================
+
+================================================================================
+CELL 26 | cell_26_nie_exp002r_controlled_learning.py | execution_count=None | lines=861 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+====================================================================
+NEURAL INTELLIGENCE ENGINE
+EXPERIMENT 002R — CONTROLLED VALIDATION
+====================================================================
+Input neurons: 8
+Excitatory neurons: 36
+Inhibitory neurons: 12
+Core neurons: 48
+Training trials: 120
+Random seeds: [11, 22, 33]
+
+====================================================================
+RANDOM SEED: 11
+====================================================================
+
+BASELINE — BEFORE TRAINING
+B after A vs B: 0.0
+A after B vs A: 0.0
+
+--------------------------------------------------------------------
+MODE A | STDP=False | HOMEOSTASIS=False
+--------------------------------------------------------------------
+  Trial  40/120 | Core spikes: 0 | STDP events: 0
+  Trial  80/120 | Core spikes: 0 | STDP events: 0
+  Trial 120/120 | Core spikes: 0 | STDP events: 0
+
+CONTEXT SCORES
+B_after_A_vs_B           : 0.00000
+A_after_B_vs_A           : 0.00000
+
+TRAINING AUDIT
+training_spikes               : 0
+input_spikes                  : 8640
+potentiation                  : 0.0
+depression                    : 0.0
+update_events                 : 0
+
+NETWORK AUDIT
+connections_initial           : 377
+plastic_connections           : 212
+changed_all_connections       : 0
+changed_plastic_connections   : 0
+mean_plastic_weight           : 0.10773317640347504
+min_threshold                 : 0.95
+max_threshold                 : 0.95
+mean_firing_rate              : 0.0
+silent_neuron_fraction        : 1.0
+active_neuron_fraction        : 0.0
+mean_spikes_per_trial         : 0.0
+excitatory_mean_rate          : 0.0
+inhibitory_mean_rate          : 0.0
+
+--------------------------------------------------------------------
+MODE B | STDP=False | HOMEOSTASIS=True
+--------------------------------------------------------------------
+  Trial  40/120 | Core spikes: 115 | STDP events: 0
+  Trial  80/120 | Core spikes: 2135 | STDP events: 0
+  Trial 120/120 | Core spikes: 6919 | STDP events: 0
+
+CONTEXT SCORES
+B_after_A_vs_B           : 0.07359
+A_after_B_vs_A           : 0.08452
+
+TRAINING AUDIT
+training_spikes               : 6919
+input_spikes                  : 8640
+potentiation                  : 0.0
+depression                    : 0.0
+update_events                 : 0
+
+NETWORK AUDIT
+connections_initial           : 377
+plastic_connections           : 212
+changed_all_connections       : 0
+changed_plastic_connections   : 0
+mean_plastic_weight           : 0.10773317640347504
+min_threshold                 : 0.65
+max_threshold                 : 0.740000000000001
+mean_firing_rate              : 0.07090435606060605
+silent_neuron_fraction        : 0.020833333333333332
+active_neuron_fraction        : 0.9791666666666666
+mean_spikes_per_trial         : 149.75
+excitatory_mean_rate          : 0.0714962121212121
+inhibitory_mean_rate          : 0.06912878787878789
+
+--------------------------------------------------------------------
+MODE C | STDP=True | HOMEOSTASIS=False
+--------------------------------------------------------------------
+  Trial  40/120 | Core spikes: 0 | STDP events: 0
+  Trial  80/120 | Core spikes: 0 | STDP events: 0
+  Trial 120/120 | Core spikes: 0 | STDP events: 0
+
+CONTEXT SCORES
+B_after_A_vs_B           : 0.00000
+A_after_B_vs_A           : 0.00000
+
+TRAINING AUDIT
+training_spikes               : 0
+input_spikes                  : 8640
+potentiation                  : 0.0
+depression                    : 0.0
+update_events                 : 0
+
+NETWORK AUDIT
+connections_initial           : 377
+plastic_connections           : 212
+changed_all_connections       : 0
+changed_plastic_connections   : 0
+mean_plastic_weight           : 0.10773317640347504
+min_threshold                 : 0.95
+max_threshold                 : 0.95
+mean_firing_rate              : 0.0
+silent_neuron_fraction        : 1.0
+active_neuron_fraction        : 0.0
+mean_spikes_per_trial         : 0.0
+excitatory_mean_rate          : 0.0
+inhibitory_mean_rate          : 0.0
+
+--------------------------------------------------------------------
+MODE D | STDP=True | HOMEOSTASIS=True
+--------------------------------------------------------------------
+  Trial  40/120 | Core spikes: 115 | STDP events: 75
+  Trial  80/120 | Core spikes: 2164 | STDP events: 9349
+  Trial 120/120 | Core spikes: 7077 | STDP events: 38958
+
+CONTEXT SCORES
+B_after_A_vs_B           : 0.05934
+A_after_B_vs_A           : 0.09237
+
+TRAINING AUDIT
+training_spikes               : 7077
+input_spikes                  : 8640
+potentiation                  : 23.252013924696328
+depression                    : 18.634989226426345
+update_events                 : 38958
+
+NETWORK AUDIT
+connections_initial           : 377
+plastic_connections           : 212
+changed_all_connections       : 212
+changed_plastic_connections   : 212
+mean_plastic_weight           : 0.13258874211584248
+min_threshold                 : 0.65
+max_threshold                 : 0.7428409090909102
+mean_firing_rate              : 0.07232481060606061
+silent_neuron_fraction        : 0.03125
+active_neuron_fraction        : 0.96875
+mean_spikes_per_trial         : 152.75
+excitatory_mean_rate          : 0.0737058080808081
+inhibitory_mean_rate          : 0.06818181818181818
+
+====================================================================
+RANDOM SEED: 22
+====================================================================
+
+BASELINE — BEFORE TRAINING
+B after A vs B: 0.0
+A after B vs A: 0.0
+
+--------------------------------------------------------------------
+MODE A | STDP=False | HOMEOSTASIS=False
+--------------------------------------------------------------------
+  Trial  40/120 | Core spikes: 40 | STDP events: 0
+  Trial  80/120 | Core spikes: 80 | STDP events: 0
+  Trial 120/120 | Core spikes: 120 | STDP events: 0
+
+CONTEXT SCORES
+B_after_A_vs_B           : 0.00000
+A_after_B_vs_A           : 0.00000
+
+TRAINING AUDIT
+training_spikes               : 120
+input_spikes                  : 8640
+potentiation                  : 0.0
+depression                    : 0.0
+update_events                 : 0
+
+NETWORK AUDIT
+connections_initial           : 378
+plastic_connections           : 214
+changed_all_connections       : 0
+changed_plastic_connections   : 0
+mean_plastic_weight           : 0.11339620227716288
+min_threshold                 : 0.95
+max_threshold                 : 0.95
+mean_firing_rate              : 0.00047348484848484844
+silent_neuron_fraction        : 0.984375
+active_neuron_fraction        : 0.015625
+mean_spikes_per_trial         : 1.0
+excitatory_mean_rate          : 0.0006313131313131313
+inhibitory_mean_rate          : 0.0
+
+--------------------------------------------------------------------
+MODE B | STDP=False | HOMEOSTASIS=True
+--------------------------------------------------------------------
+  Trial  40/120 | Core spikes: 155 | STDP events: 0
+  Trial  80/120 | Core spikes: 1986 | STDP events: 0
+  Trial 120/120 | Core spikes: 6718 | STDP events: 0
+
+CONTEXT SCORES
+B_after_A_vs_B           : 0.08363
+A_after_B_vs_A           : 0.04189
+
+TRAINING AUDIT
+training_spikes               : 6718
+input_spikes                  : 8640
+potentiation                  : 0.0
+depression                    : 0.0
+update_events                 : 0
+
+NETWORK AUDIT
+connections_initial           : 378
+plastic_connections           : 214
+changed_all_connections       : 0
+changed_plastic_connections   : 0
+mean_plastic_weight           : 0.11339620227716288
+min_threshold                 : 0.65
+max_threshold                 : 0.7627272727272744
+mean_firing_rate              : 0.07350852272727272
+silent_neuron_fraction        : 0.010416666666666666
+active_neuron_fraction        : 0.9895833333333334
+mean_spikes_per_trial         : 155.25
+excitatory_mean_rate          : 0.07275883838383838
+inhibitory_mean_rate          : 0.07575757575757577
+
+--------------------------------------------------------------------
+MODE C | STDP=True | HOMEOSTASIS=False
+--------------------------------------------------------------------
+  Trial  40/120 | Core spikes: 40 | STDP events: 0
+  Trial  80/120 | Core spikes: 80 | STDP events: 0
+  Trial 120/120 | Core spikes: 120 | STDP events: 0
+
+CONTEXT SCORES
+B_after_A_vs_B           : 0.00000
+A_after_B_vs_A           : 0.00000
+
+TRAINING AUDIT
+training_spikes               : 120
+input_spikes                  : 8640
+potentiation                  : 0.0
+depression                    : 0.0
+update_events                 : 0
+
+NETWORK AUDIT
+connections_initial           : 378
+plastic_connections           : 214
+changed_all_connections       : 0
+changed_plastic_connections   : 0
+mean_plastic_weight           : 0.11339620227716288
+min_threshold                 : 0.95
+max_threshold                 : 0.95
+mean_firing_rate              : 0.00047348484848484844
+silent_neuron_fraction        : 0.984375
+active_neuron_fraction        : 0.015625
+mean_spikes_per_trial         : 1.0
+excitatory_mean_rate          : 0.0006313131313131313
+inhibitory_mean_rate          : 0.0
+
+--------------------------------------------------------------------
+MODE D | STDP=True | HOMEOSTASIS=True
+--------------------------------------------------------------------
+  Trial  40/120 | Core spikes: 155 | STDP events: 52
+  Trial  80/120 | Core spikes: 1989 | STDP events: 6934
+  Trial 120/120 | Core spikes: 6892 | STDP events: 34794
+
+CONTEXT SCORES
+B_after_A_vs_B           : 0.07307
+A_after_B_vs_A           : 0.11006
+
+TRAINING AUDIT
+training_spikes               : 6892
+input_spikes                  : 8640
+potentiation                  : 20.225298338701045
+depression                    : 17.441773258555955
+update_events                 : 34794
+
+NETWORK AUDIT
+connections_initial           : 378
+plastic_connections           : 214
+changed_all_connections       : 214
+changed_plastic_connections   : 214
+mean_plastic_weight           : 0.12797328447144454
+min_threshold                 : 0.65
+max_threshold                 : 0.7627272727272744
+mean_firing_rate              : 0.07457386363636363
+silent_neuron_fraction        : 0.005208333333333333
+active_neuron_fraction        : 0.9947916666666666
+mean_spikes_per_trial         : 157.5
+excitatory_mean_rate          : 0.07465277777777776
+inhibitory_mean_rate          : 0.07433712121212123
+
+====================================================================
+RANDOM SEED: 33
+====================================================================
+
+BASELINE — BEFORE TRAINING
+B after A vs B: 0.0
+A after B vs A: 0.0
+
+--------------------------------------------------------------------
+MODE A | STDP=False | HOMEOSTASIS=False
+--------------------------------------------------------------------
+  Trial  40/120 | Core spikes: 0 | STDP events: 0
+  Trial  80/120 | Core spikes: 0 | STDP events: 0
+  Trial 120/120 | Core spikes: 0 | STDP events: 0
+
+CONTEXT SCORES
+B_after_A_vs_B           : 0.00000
+A_after_B_vs_A           : 0.00000
+
+TRAINING AUDIT
+training_spikes               : 0
+input_spikes                  : 8640
+potentiation                  : 0.0
+depression                    : 0.0
+update_events                 : 0
+
+NETWORK AUDIT
+connections_initial           : 383
+plastic_connections           : 211
+changed_all_connections       : 0
+changed_plastic_connections   : 0
+mean_plastic_weight           : 0.11165114419666892
+min_threshold                 : 0.95
+max_threshold                 : 0.95
+mean_firing_rate              : 0.0
+silent_neuron_fraction        : 1.0
+active_neuron_fraction        : 0.0
+mean_spikes_per_trial         : 0.0
+excitatory_mean_rate          : 0.0
+inhibitory_mean_rate          : 0.0
+
+--------------------------------------------------------------------
+MODE B | STDP=False | HOMEOSTASIS=True
+--------------------------------------------------------------------
+  Trial  40/120 | Core spikes: 171 | STDP events: 0
+  Trial  80/120 | Core spikes: 2047 | STDP events: 0
+  Trial 120/120 | Core spikes: 6695 | STDP events: 0
+
+CONTEXT SCORES
+B_after_A_vs_B           : 0.04499
+A_after_B_vs_A           : 0.08513
+
+TRAINING AUDIT
+training_spikes               : 6695
+input_spikes                  : 8640
+potentiation                  : 0.0
+depression                    : 0.0
+update_events                 : 0
+
+NETWORK AUDIT
+connections_initial           : 383
+plastic_connections           : 211
+changed_all_connections       : 0
+changed_plastic_connections   : 0
+mean_plastic_weight           : 0.11165114419666892
+min_threshold                 : 0.65
+max_threshold                 : 0.7223863636363647
+mean_firing_rate              : 0.06616950757575758
+silent_neuron_fraction        : 0.046875
+active_neuron_fraction        : 0.953125
+mean_spikes_per_trial         : 139.75
+excitatory_mean_rate          : 0.0669191919191919
+inhibitory_mean_rate          : 0.06392045454545454
+
+--------------------------------------------------------------------
+MODE C | STDP=True | HOMEOSTASIS=False
+--------------------------------------------------------------------
+  Trial  40/120 | Core spikes: 0 | STDP events: 0
+  Trial  80/120 | Core spikes: 0 | STDP events: 0
+  Trial 120/120 | Core spikes: 0 | STDP events: 0
+
+CONTEXT SCORES
+B_after_A_vs_B           : 0.00000
+A_after_B_vs_A           : 0.00000
+
+TRAINING AUDIT
+training_spikes               : 0
+input_spikes                  : 8640
+potentiation                  : 0.0
+depression                    : 0.0
+update_events                 : 0
+
+NETWORK AUDIT
+connections_initial           : 383
+plastic_connections           : 211
+changed_all_connections       : 0
+changed_plastic_connections   : 0
+mean_plastic_weight           : 0.11165114419666892
+min_threshold                 : 0.95
+max_threshold                 : 0.95
+mean_firing_rate              : 0.0
+silent_neuron_fraction        : 1.0
+active_neuron_fraction        : 0.0
+mean_spikes_per_trial         : 0.0
+excitatory_mean_rate          : 0.0
+inhibitory_mean_rate          : 0.0
+
+--------------------------------------------------------------------
+MODE D | STDP=True | HOMEOSTASIS=True
+--------------------------------------------------------------------
+  Trial  40/120 | Core spikes: 171 | STDP events: 134
+  Trial  80/120 | Core spikes: 2058 | STDP events: 7984
+  Trial 120/120 | Core spikes: 6772 | STDP events: 35901
+
+CONTEXT SCORES
+B_after_A_vs_B           : 0.09432
+A_after_B_vs_A           : 0.12481
+
+TRAINING AUDIT
+training_spikes               : 6772
+input_spikes                  : 8640
+potentiation                  : 20.20234628193515
+depression                    : 18.451941298808233
+update_events                 : 35901
+
+NETWORK AUDIT
+connections_initial           : 383
+plastic_connections           : 211
+changed_all_connections       : 211
+changed_plastic_connections   : 211
+mean_plastic_weight           : 0.12281490648325528
+min_threshold                 : 0.65
+max_threshold                 : 0.7235227272727284
+mean_firing_rate              : 0.07102272727272728
+silent_neuron_fraction        : 0.036458333333333336
+active_neuron_fraction        : 0.9635416666666666
+mean_spikes_per_trial         : 150.0
+excitatory_mean_rate          : 0.07196969696969698
+inhibitory_mean_rate          : 0.06818181818181819
+
+====================================================================
+FINAL MULTI-SEED COMPARISON
+====================================================================
+
+ B_after_A_vs_B
+Mode A: 0.00000 +/- 0.00000
+Mode B: 0.06740 +/- 0.01637
+Mode C: 0.00000 +/- 0.00000
+Mode D: 0.07558 +/- 0.01439
+
+ A_after_B_vs_A
+Mode A: 0.00000 +/- 0.00000
+Mode B: 0.07051 +/- 0.02024
+Mode C: 0.00000 +/- 0.00000
+Mode D: 0.10908 +/- 0.01326
+
+====================================================================
+STDP EFFECT — CONTROLLED COMPARISON
+====================================================================
+
+ B_after_A_vs_B
+Seed 11 | STDP effect, H OFF: +0.00000 | STDP effect, H ON: -0.01425
+Seed 22 | STDP effect, H OFF: +0.00000 | STDP effect, H ON: -0.01056
+Seed 33 | STDP effect, H OFF: +0.00000 | STDP effect, H ON: +0.04933
+
+ A_after_B_vs_A
+Seed 11 | STDP effect, H OFF: +0.00000 | STDP effect, H ON: +0.00785
+Seed 22 | STDP effect, H OFF: +0.00000 | STDP effect, H ON: +0.06817
+Seed 33 | STDP effect, H OFF: +0.00000 | STDP effect, H ON: +0.03968
+
+====================================================================
+FINAL VALIDATION
+====================================================================
+
+MODE A
+Changed plastic synapses: [0, 0, 0]
+Mean firing rate: 0.00016
+Silent fraction: 0.99479
+
+MODE B
+Changed plastic synapses: [0, 0, 0]
+Mean firing rate: 0.07019
+Silent fraction: 0.02604
+
+MODE C
+Changed plastic synapses: [0, 0, 0]
+Mean firing rate: 0.00016
+Silent fraction: 0.99479
+STDP update events: [0, 0, 0]
+Potentiation: [0. 0. 0.]
+Depression: [0. 0. 0.]
+
+MODE D
+Changed plastic synapses: [212, 214, 211]
+Mean firing rate: 0.07264
+Silent fraction: 0.02431
+STDP update events: [38958, 34794, 35901]
+Potentiation: [23.25201 20.2253  20.20235]
+Depression: [18.63499 17.44177 18.45194]
+
+====================================================================
+EXPERIMENT DIAGNOSTIC
+====================================================================
+Plastic synaptic changes detected.
+Network activity passed the basic participation check.
+
+Runtime: 16.0 seconds
+
+EXPERIMENT 002R FINISHED
+====================================================================
+
+================================================================================
+CELL 27 | cell_27_nie_exp003_sequence_delayed_recall.py | execution_count=None | lines=906 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+========================================================================
+NIE — EXPERIMENT 003
+CONTROLLED SEQUENCE LEARNING + DELAYED RECALL
+========================================================================
+Network: 48 excitatory + 16 inhibitory = 64 neurons
+Seeds: [11, 22, 33]
+Training trials per seed: 240
+Conditions: STDP OFF vs STDP ON
+Homeostasis: ON during training, frozen during testing
+========================================================================
+
+
+########## SEED 11 ##########
+
+--- CONDITION: STDP_OFF ---
+
+TRAINING / NETWORK
+STDP events:              0
+Potentiation:             0.00000
+Depression:               0.00000
+Changed plastic synapses: 0/425
+Mean plastic weight:      0.10910
+Mean threshold:           0.66218
+
+IMMEDIATE SEQUENCE TEST
+Accuracy:                 1.0000
+Balanced accuracy:        1.0000
+Confusion [TN FP FN TP]:  [80 0 0 80]
+
+HELD-OUT TIMING TEST
+Accuracy:                 0.5062
+Balanced accuracy:        0.5062
+
+DELAYED RECALL TEST
+Delay steps:              30
+Accuracy:                 0.5000
+Balanced accuracy:        0.5000
+
+NETWORK HEALTH
+Firing rate:              0.00285
+Silent fraction:           0.85938
+Excitatory spikes:        5771
+Inhibitory spikes:        0
+
+--- CONDITION: STDP_ON ---
+
+TRAINING / NETWORK
+STDP events:              168
+Potentiation:             0.07219
+Depression:               0.07088
+Changed plastic synapses: 8/425
+Mean plastic weight:      0.10911
+Mean threshold:           0.66218
+
+IMMEDIATE SEQUENCE TEST
+Accuracy:                 1.0000
+Balanced accuracy:        1.0000
+Confusion [TN FP FN TP]:  [80 0 0 80]
+
+HELD-OUT TIMING TEST
+Accuracy:                 0.5062
+Balanced accuracy:        0.5062
+
+DELAYED RECALL TEST
+Delay steps:              30
+Accuracy:                 0.5000
+Balanced accuracy:        0.5000
+
+NETWORK HEALTH
+Firing rate:              0.00285
+Silent fraction:           0.85938
+Excitatory spikes:        5771
+Inhibitory spikes:        0
+
+
+########## SEED 22 ##########
+
+--- CONDITION: STDP_OFF ---
+
+TRAINING / NETWORK
+STDP events:              0
+Potentiation:             0.00000
+Depression:               0.00000
+Changed plastic synapses: 0/430
+Mean plastic weight:      0.11137
+Mean threshold:           0.65974
+
+IMMEDIATE SEQUENCE TEST
+Accuracy:                 1.0000
+Balanced accuracy:        1.0000
+Confusion [TN FP FN TP]:  [80 0 0 80]
+
+HELD-OUT TIMING TEST
+Accuracy:                 0.5000
+Balanced accuracy:        0.5000
+
+DELAYED RECALL TEST
+Delay steps:              30
+Accuracy:                 0.5000
+Balanced accuracy:        0.5000
+
+NETWORK HEALTH
+Firing rate:              0.00189
+Silent fraction:           0.90625
+Excitatory spikes:        3813
+Inhibitory spikes:        0
+
+--- CONDITION: STDP_ON ---
+
+TRAINING / NETWORK
+STDP events:              150
+Potentiation:             0.09361
+Depression:               0.07077
+Changed plastic synapses: 5/430
+Mean plastic weight:      0.11142
+Mean threshold:           0.65974
+
+IMMEDIATE SEQUENCE TEST
+Accuracy:                 1.0000
+Balanced accuracy:        1.0000
+Confusion [TN FP FN TP]:  [80 0 0 80]
+
+HELD-OUT TIMING TEST
+Accuracy:                 0.5000
+Balanced accuracy:        0.5000
+
+DELAYED RECALL TEST
+Delay steps:              30
+Accuracy:                 0.5000
+Balanced accuracy:        0.5000
+
+NETWORK HEALTH
+Firing rate:              0.00189
+Silent fraction:           0.90625
+Excitatory spikes:        3813
+Inhibitory spikes:        0
+
+
+########## SEED 33 ##########
+
+--- CONDITION: STDP_OFF ---
+
+TRAINING / NETWORK
+STDP events:              0
+Potentiation:             0.00000
+Depression:               0.00000
+Changed plastic synapses: 0/427
+Mean plastic weight:      0.10911
+Mean threshold:           0.66783
+
+IMMEDIATE SEQUENCE TEST
+Accuracy:                 1.0000
+Balanced accuracy:        1.0000
+Confusion [TN FP FN TP]:  [80 0 0 80]
+
+HELD-OUT TIMING TEST
+Accuracy:                 0.5000
+Balanced accuracy:        0.5000
+
+DELAYED RECALL TEST
+Delay steps:              30
+Accuracy:                 0.5000
+Balanced accuracy:        0.5000
+
+NETWORK HEALTH
+Firing rate:              0.00332
+Silent fraction:           0.84375
+Excitatory spikes:        6718
+Inhibitory spikes:        0
+
+--- CONDITION: STDP_ON ---
+
+TRAINING / NETWORK
+STDP events:              676
+Potentiation:             0.27880
+Depression:               0.32827
+Changed plastic synapses: 14/427
+Mean plastic weight:      0.10899
+Mean threshold:           0.66784
+
+IMMEDIATE SEQUENCE TEST
+Accuracy:                 1.0000
+Balanced accuracy:        1.0000
+Confusion [TN FP FN TP]:  [80 0 0 80]
+
+HELD-OUT TIMING TEST
+Accuracy:                 0.5000
+Balanced accuracy:        0.5000
+
+DELAYED RECALL TEST
+Delay steps:              30
+Accuracy:                 0.5000
+Balanced accuracy:        0.5000
+
+NETWORK HEALTH
+Firing rate:              0.00332
+Silent fraction:           0.84375
+Excitatory spikes:        6719
+Inhibitory spikes:        0
+
+
+========================================================================
+FINAL AGGREGATE REPORT
+========================================================================
+
+IMMEDIATE
+STDP_OFF  : 1.0000 ± 0.0000 | per-seed=[1. 1. 1.]
+STDP_ON   : 1.0000 ± 0.0000 | per-seed=[1. 1. 1.]
+STDP effect (ON - OFF): +0.0000
+
+HELD-OUT TIMING
+STDP_OFF  : 0.5021 ± 0.0029 | per-seed=[0.5062 0.5    0.5   ]
+STDP_ON   : 0.5021 ± 0.0029 | per-seed=[0.5062 0.5    0.5   ]
+STDP effect (ON - OFF): +0.0000
+
+DELAYED RECALL
+STDP_OFF  : 0.5000 ± 0.0000 | per-seed=[0.5 0.5 0.5]
+STDP_ON   : 0.5000 ± 0.0000 | per-seed=[0.5 0.5 0.5]
+STDP effect (ON - OFF): +0.0000
+
+
+========================================================================
+SCIENTIFIC INTERPRETATION
+========================================================================
+
+Immediate sequence discrimination
+STDP ON: above-chance performance across all seeds
+STDP comparison: equal mean score
+Caution: three seeds are preliminary evidence, not a statistical proof.
+
+Held-out timing generalization
+STDP ON: reliable above-chance performance NOT established
+STDP comparison: equal mean score
+Caution: three seeds are preliminary evidence, not a statistical proof.
+
+Delayed recall
+STDP ON: reliable above-chance performance NOT established
+STDP comparison: equal mean score
+Caution: three seeds are preliminary evidence, not a statistical proof.
+
+SYNAPTIC PLASTICITY CHECK
+STDP ON changed synapses: [8, 5, 14]
+STDP OFF changed synapses: [0, 0, 0]
+STDP weight-change mechanism: ACTIVE across all seeds
+
+========================================================================
+EXPERIMENT 003 COMPLETED
+Runtime: 12.21 seconds
+========================================================================
+
+IMPORTANT LIMITATIONS:
+1. The readout is an external linear decoder, not neural language generation.
+2. Above-chance sequence classification does not prove reasoning.
+3. Delayed performance tests retained neural information, not human-like memory.
+4. The network does not autonomously create new neurons or connections.
+5. No language understanding, broad generalization, or AGI is claimed.
+
+================================================================================
+CELL 28 | cell_28_nie_exp004_persistent_memory.py | execution_count=None | lines=917 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+========================================================================
+NIE EXPERIMENT 004
+PERSISTENT MEMORY & GENERALIZATION
+========================================================================
+Sequences: AAB vs BAB
+Shared final symbols: AB
+Probe: blank input only
+STDP OFF vs STDP ON
+Homeostasis: ON during training, frozen during testing
+Seeds: [11, 22, 33]
+
+########################################################################
+SEED: 11
+
+CONDITION: STDP_OFF
+
+TRAINING
+STDP events: 0
+Changed synapses: 0 / 425
+Potentiation: 0.0
+Depression: 0.0
+Mean plastic weight: 0.1091
+Mean threshold: 0.65
+
+IMMEDIATE BLANK-PROBE TEST
+Accuracy: 0.5
+Balanced accuracy: 0.5
+Confusion TN FP FN TP: 0 120 0 120
+
+HELD-OUT TIMING
+Accuracy: 0.5
+Balanced accuracy: 0.5
+
+DELAYED RECALL
+Delay 30: balanced=0.5000, immediate-readout-transfer=0.5000
+Delay 60: balanced=0.5000, immediate-readout-transfer=0.5000
+
+SHUFFLED-LABEL CONTROL
+Balanced accuracy: 0.5
+
+NETWORK HEALTH
+Firing rate: 0.00477
+Silent fraction: 0.71875
+Excitatory spikes: 4576
+Inhibitory spikes: 0
+
+CONDITION: STDP_ON
+
+TRAINING
+STDP events: 9706
+Changed synapses: 50 / 425
+Potentiation: 5.37005
+Depression: 4.57072
+Mean plastic weight: 0.11229
+Mean threshold: 0.65
+
+IMMEDIATE BLANK-PROBE TEST
+Accuracy: 0.5
+Balanced accuracy: 0.5
+Confusion TN FP FN TP: 0 120 0 120
+
+HELD-OUT TIMING
+Accuracy: 0.5
+Balanced accuracy: 0.5
+
+DELAYED RECALL
+Delay 30: balanced=0.5000, immediate-readout-transfer=0.5000
+Delay 60: balanced=0.5000, immediate-readout-transfer=0.5000
+
+SHUFFLED-LABEL CONTROL
+Balanced accuracy: 0.5
+
+NETWORK HEALTH
+Firing rate: 0.00477
+Silent fraction: 0.71875
+Excitatory spikes: 4578
+Inhibitory spikes: 0
+
+########################################################################
+SEED: 22
+
+CONDITION: STDP_OFF
+
+TRAINING
+STDP events: 0
+Changed synapses: 0 / 430
+Potentiation: 0.0
+Depression: 0.0
+Mean plastic weight: 0.11137
+Mean threshold: 0.65
+
+IMMEDIATE BLANK-PROBE TEST
+Accuracy: 0.5
+Balanced accuracy: 0.5
+Confusion TN FP FN TP: 0 120 0 120
+
+HELD-OUT TIMING
+Accuracy: 0.5
+Balanced accuracy: 0.5
+
+DELAYED RECALL
+Delay 30: balanced=0.5000, immediate-readout-transfer=0.5000
+Delay 60: balanced=0.5000, immediate-readout-transfer=0.5000
+
+SHUFFLED-LABEL CONTROL
+Balanced accuracy: 0.5
+
+NETWORK HEALTH
+Firing rate: 0.00404
+Silent fraction: 0.71875
+Excitatory spikes: 3879
+Inhibitory spikes: 0
+
+CONDITION: STDP_ON
+
+TRAINING
+STDP events: 8693
+Changed synapses: 59 / 430
+Potentiation: 4.08332
+Depression: 4.65201
+Mean plastic weight: 0.11216
+Mean threshold: 0.65
+
+IMMEDIATE BLANK-PROBE TEST
+Accuracy: 0.5
+Balanced accuracy: 0.5
+Confusion TN FP FN TP: 0 120 0 120
+
+HELD-OUT TIMING
+Accuracy: 0.5
+Balanced accuracy: 0.5
+
+DELAYED RECALL
+Delay 30: balanced=0.5000, immediate-readout-transfer=0.5000
+Delay 60: balanced=0.5000, immediate-readout-transfer=0.5000
+
+SHUFFLED-LABEL CONTROL
+Balanced accuracy: 0.5
+
+NETWORK HEALTH
+Firing rate: 0.00404
+Silent fraction: 0.71875
+Excitatory spikes: 3882
+Inhibitory spikes: 0
+
+########################################################################
+SEED: 33
+
+CONDITION: STDP_OFF
+
+TRAINING
+STDP events: 0
+Changed synapses: 0 / 427
+Potentiation: 0.0
+Depression: 0.0
+Mean plastic weight: 0.10911
+Mean threshold: 0.65
+
+IMMEDIATE BLANK-PROBE TEST
+Accuracy: 0.5
+Balanced accuracy: 0.5
+Confusion TN FP FN TP: 0 120 0 120
+
+HELD-OUT TIMING
+Accuracy: 0.5
+Balanced accuracy: 0.5
+
+DELAYED RECALL
+Delay 30: balanced=0.5000, immediate-readout-transfer=0.5000
+Delay 60: balanced=0.5000, immediate-readout-transfer=0.5000
+
+SHUFFLED-LABEL CONTROL
+Balanced accuracy: 0.5
+
+NETWORK HEALTH
+Firing rate: 0.00548
+Silent fraction: 0.67188
+Excitatory spikes: 5260
+Inhibitory spikes: 0
+
+CONDITION: STDP_ON
+
+TRAINING
+STDP events: 12612
+Changed synapses: 73 / 427
+Potentiation: 5.46133
+Depression: 7.45781
+Mean plastic weight: 0.10766
+Mean threshold: 0.65
+
+IMMEDIATE BLANK-PROBE TEST
+Accuracy: 0.5
+Balanced accuracy: 0.5
+Confusion TN FP FN TP: 0 120 0 120
+
+HELD-OUT TIMING
+Accuracy: 0.5
+Balanced accuracy: 0.5
+
+DELAYED RECALL
+Delay 30: balanced=0.5000, immediate-readout-transfer=0.5000
+Delay 60: balanced=0.5000, immediate-readout-transfer=0.5000
+
+SHUFFLED-LABEL CONTROL
+Balanced accuracy: 0.5
+
+NETWORK HEALTH
+Firing rate: 0.0055
+Silent fraction: 0.67188
+Excitatory spikes: 5281
+Inhibitory spikes: 0
+
+========================================================================
+FINAL AGGREGATE REPORT
+========================================================================
+
+ IMMEDIATE BLANK-PROBE
+STDP_OFF: 0.5000 ± 0.0000 | seeds=[0.5 0.5 0.5]
+STDP_ON: 0.5000 ± 0.0000 | seeds=[0.5 0.5 0.5]
+STDP effect: 0.0
+
+ HELD-OUT TIMING
+STDP_OFF: 0.5000 ± 0.0000 | seeds=[0.5 0.5 0.5]
+STDP_ON: 0.5000 ± 0.0000 | seeds=[0.5 0.5 0.5]
+STDP effect: 0.0
+
+DELAYED RECALL
+
+Delay: 30
+STDP_OFF: delay-trained-readout=0.5000 ± 0.0000
+  Immediate-readout transfer: 0.5000
+STDP_ON: delay-trained-readout=0.5000 ± 0.0000
+  Immediate-readout transfer: 0.5000
+
+Delay: 60
+STDP_OFF: delay-trained-readout=0.5000 ± 0.0000
+  Immediate-readout transfer: 0.5000
+STDP_ON: delay-trained-readout=0.5000 ± 0.0000
+  Immediate-readout transfer: 0.5000
+
+SHUFFLED LABEL CONTROL
+STDP_OFF mean balanced accuracy: 0.5
+STDP_ON mean balanced accuracy: 0.5
+
+========================================================================
+FINAL SCIENTIFIC VERDICT
+========================================================================
+
+ STDP_OFF
+Immediate: 0.5 | [0.5 0.5 0.5]
+Timing: 0.5 | [0.5 0.5 0.5]
+Delay 30: 0.5 | [0.5 0.5 0.5]
+Delay 60: 0.5 | [0.5 0.5 0.5]
+Immediate sequence information: NOT ESTABLISHED
+Timing generalization: NOT ESTABLISHED
+Delayed memory: NOT ESTABLISHED at both tested delays
+
+ STDP_ON
+Immediate: 0.5 | [0.5 0.5 0.5]
+Timing: 0.5 | [0.5 0.5 0.5]
+Delay 30: 0.5 | [0.5 0.5 0.5]
+Delay 60: 0.5 | [0.5 0.5 0.5]
+Immediate sequence information: NOT ESTABLISHED
+Timing generalization: NOT ESTABLISHED
+Delayed memory: NOT ESTABLISHED at both tested delays
+
+STDP IMMEDIATE PERFORMANCE EFFECT: 0.0
+STDP: no meaningful immediate performance difference
+STDP changed synapses across seeds: [50, 59, 73]
+STDP weight modification: CONFIRMED
+
+========================================================================
+EXPERIMENT 004 COMPLETED
+Runtime: 41.84 seconds
+========================================================================
+
+SCIENTIFIC LIMITATIONS:
+
+1. The linear readout is external to the neural core.
+2. The core receives symbols through fixed input projections.
+3. AAB/BAB classification demonstrates sequence-related information,
+   not language understanding or general reasoning.
+4. Delay tests measure decodability after blank intervals.
+5. STDP changes do not automatically imply useful learning.
+6. Three seeds provide preliminary evidence, not statistical proof.
+7. No autonomous neuron creation or structural plasticity is tested.
+
+================================================================================
+CELL 29 | cell_29_nie_exp004r_core_activation_memory.py | execution_count=None | lines=989 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+====================================================================
+NIE — EXPERIMENT 004R
+NEURAL CORE ACTIVATION & MEMORY FOUNDATION CORRECTION
+====================================================================
+Neurons: 80
+Excitatory: 64
+Inhibitory: 16
+Seeds: [11, 22, 33]
+STDP modes: ON / OFF
+Training trials: 300
+Readout training samples: 240
+Independent test samples: 160
+
+====================================================================
+SEED: 11 | MODE: STDP_OFF
+====================================================================
+
+PHASE 1 — CALIBRATION
+overall_rate            : 0.06597
+exc_rate                : 0.06548
+inh_rate                : 0.06793
+silent_fraction         : 0.00000
+threshold_min           : 0.90911
+threshold_max           : 1.60000
+threshold_mean          : 1.54412
+lower_saturation        : 0.00000
+upper_saturation        : 0.85000
+
+PHASE 2 — UNSUPERVISED EXPOSURE
+STDP events: 0
+Changed plastic synapses: 0
+Mean absolute weight change: 0.0
+Threshold drift after calibration: 0.0
+
+PHASE 3 — READOUT CALIBRATION
+
+PHASE 4 — IMMEDIATE TEST
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+Score mean: 0.5
+Score std: 0.0
+Feature diagnostics: {'class_0_feature_mean': 0.0, 'class_1_feature_mean': 0.0, 'class_0_feature_std': 0.0, 'class_1_feature_std': 0.0, 'overall_feature_std': 0.0, 'feature_matrix_norm': 0.0}
+
+DELAYED RECALL — 30 STEPS
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+Score std: 0.0
+Feature diagnostics: {'class_0_feature_mean': 0.0, 'class_1_feature_mean': 0.0, 'class_0_feature_std': 0.0, 'class_1_feature_std': 0.0, 'overall_feature_std': 0.0, 'feature_matrix_norm': 0.0}
+
+DELAYED RECALL — 60 STEPS
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+Score std: 0.0
+Feature diagnostics: {'class_0_feature_mean': 0.0, 'class_1_feature_mean': 0.0, 'class_0_feature_std': 0.0, 'class_1_feature_std': 0.0, 'overall_feature_std': 0.0, 'feature_matrix_norm': 0.0}
+
+HELD-OUT TIMING — 6 STEPS
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+
+HELD-OUT TIMING — 10 STEPS
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+
+PHASE 5 — FINAL SYMBOL CONTROL
+Final-symbol-only control: {'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+
+SHUFFLED-LABEL CONTROL
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+
+====================================================================
+SEED: 11 | MODE: STDP_ON
+====================================================================
+
+PHASE 1 — CALIBRATION
+overall_rate            : 0.06597
+exc_rate                : 0.06548
+inh_rate                : 0.06793
+silent_fraction         : 0.00000
+threshold_min           : 0.90911
+threshold_max           : 1.60000
+threshold_mean          : 1.54412
+lower_saturation        : 0.00000
+upper_saturation        : 0.85000
+
+PHASE 2 — UNSUPERVISED EXPOSURE
+STDP events: 107804
+Changed plastic synapses: 252
+Mean absolute weight change: 0.06437535115576838
+Threshold drift after calibration: 0.0
+
+PHASE 3 — READOUT CALIBRATION
+
+PHASE 4 — IMMEDIATE TEST
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+Score mean: 0.5
+Score std: 0.0
+Feature diagnostics: {'class_0_feature_mean': 0.0, 'class_1_feature_mean': 0.0, 'class_0_feature_std': 0.0, 'class_1_feature_std': 0.0, 'overall_feature_std': 0.0, 'feature_matrix_norm': 0.0}
+
+DELAYED RECALL — 30 STEPS
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+Score std: 0.0
+Feature diagnostics: {'class_0_feature_mean': 0.0, 'class_1_feature_mean': 0.0, 'class_0_feature_std': 0.0, 'class_1_feature_std': 0.0, 'overall_feature_std': 0.0, 'feature_matrix_norm': 0.0}
+
+DELAYED RECALL — 60 STEPS
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+Score std: 0.0
+Feature diagnostics: {'class_0_feature_mean': 0.0, 'class_1_feature_mean': 0.0, 'class_0_feature_std': 0.0, 'class_1_feature_std': 0.0, 'overall_feature_std': 0.0, 'feature_matrix_norm': 0.0}
+
+HELD-OUT TIMING — 6 STEPS
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+
+HELD-OUT TIMING — 10 STEPS
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+
+PHASE 5 — FINAL SYMBOL CONTROL
+Final-symbol-only control: {'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+
+SHUFFLED-LABEL CONTROL
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+
+====================================================================
+SEED: 22 | MODE: STDP_OFF
+====================================================================
+
+PHASE 1 — CALIBRATION
+overall_rate            : 0.06302
+exc_rate                : 0.06164
+inh_rate                : 0.06855
+silent_fraction         : 0.00000
+threshold_min           : 0.65000
+threshold_max           : 1.60000
+threshold_mean          : 1.50344
+lower_saturation        : 0.01250
+upper_saturation        : 0.77500
+
+PHASE 2 — UNSUPERVISED EXPOSURE
+STDP events: 0
+Changed plastic synapses: 0
+Mean absolute weight change: 0.0
+Threshold drift after calibration: 0.0
+
+PHASE 3 — READOUT CALIBRATION
+
+PHASE 4 — IMMEDIATE TEST
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+Score mean: 0.5
+Score std: 0.0
+Feature diagnostics: {'class_0_feature_mean': 0.0, 'class_1_feature_mean': 0.0, 'class_0_feature_std': 0.0, 'class_1_feature_std': 0.0, 'overall_feature_std': 0.0, 'feature_matrix_norm': 0.0}
+
+DELAYED RECALL — 30 STEPS
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+Score std: 0.0
+Feature diagnostics: {'class_0_feature_mean': 0.0, 'class_1_feature_mean': 0.0, 'class_0_feature_std': 0.0, 'class_1_feature_std': 0.0, 'overall_feature_std': 0.0, 'feature_matrix_norm': 0.0}
+
+DELAYED RECALL — 60 STEPS
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+Score std: 0.0
+Feature diagnostics: {'class_0_feature_mean': 0.0, 'class_1_feature_mean': 0.0, 'class_0_feature_std': 0.0, 'class_1_feature_std': 0.0, 'overall_feature_std': 0.0, 'feature_matrix_norm': 0.0}
+
+HELD-OUT TIMING — 6 STEPS
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+
+HELD-OUT TIMING — 10 STEPS
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+
+PHASE 5 — FINAL SYMBOL CONTROL
+Final-symbol-only control: {'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+
+SHUFFLED-LABEL CONTROL
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+
+====================================================================
+SEED: 22 | MODE: STDP_ON
+====================================================================
+
+PHASE 1 — CALIBRATION
+overall_rate            : 0.06302
+exc_rate                : 0.06164
+inh_rate                : 0.06855
+silent_fraction         : 0.00000
+threshold_min           : 0.65000
+threshold_max           : 1.60000
+threshold_mean          : 1.50344
+lower_saturation        : 0.01250
+upper_saturation        : 0.77500
+
+PHASE 2 — UNSUPERVISED EXPOSURE
+STDP events: 78848
+Changed plastic synapses: 194
+Mean absolute weight change: 0.046630469691180045
+Threshold drift after calibration: 0.0
+
+PHASE 3 — READOUT CALIBRATION
+
+PHASE 4 — IMMEDIATE TEST
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+Score mean: 0.5
+Score std: 0.0
+Feature diagnostics: {'class_0_feature_mean': 0.0, 'class_1_feature_mean': 0.0, 'class_0_feature_std': 0.0, 'class_1_feature_std': 0.0, 'overall_feature_std': 0.0, 'feature_matrix_norm': 0.0}
+
+DELAYED RECALL — 30 STEPS
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+Score std: 0.0
+Feature diagnostics: {'class_0_feature_mean': 0.0, 'class_1_feature_mean': 0.0, 'class_0_feature_std': 0.0, 'class_1_feature_std': 0.0, 'overall_feature_std': 0.0, 'feature_matrix_norm': 0.0}
+
+DELAYED RECALL — 60 STEPS
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+Score std: 0.0
+Feature diagnostics: {'class_0_feature_mean': 0.0, 'class_1_feature_mean': 0.0, 'class_0_feature_std': 0.0, 'class_1_feature_std': 0.0, 'overall_feature_std': 0.0, 'feature_matrix_norm': 0.0}
+
+HELD-OUT TIMING — 6 STEPS
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+
+HELD-OUT TIMING — 10 STEPS
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+
+PHASE 5 — FINAL SYMBOL CONTROL
+Final-symbol-only control: {'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+
+SHUFFLED-LABEL CONTROL
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+
+====================================================================
+SEED: 33 | MODE: STDP_OFF
+====================================================================
+
+PHASE 1 — CALIBRATION
+overall_rate            : 0.07085
+exc_rate                : 0.07009
+inh_rate                : 0.07391
+silent_fraction         : 0.00000
+threshold_min           : 0.94277
+threshold_max           : 1.60000
+threshold_mean          : 1.57895
+lower_saturation        : 0.00000
+upper_saturation        : 0.92500
+
+PHASE 2 — UNSUPERVISED EXPOSURE
+STDP events: 0
+Changed plastic synapses: 0
+Mean absolute weight change: 0.0
+Threshold drift after calibration: 0.0
+
+PHASE 3 — READOUT CALIBRATION
+
+PHASE 4 — IMMEDIATE TEST
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+Score mean: 0.5
+Score std: 0.0
+Feature diagnostics: {'class_0_feature_mean': 0.0, 'class_1_feature_mean': 0.0, 'class_0_feature_std': 0.0, 'class_1_feature_std': 0.0, 'overall_feature_std': 0.0, 'feature_matrix_norm': 0.0}
+
+DELAYED RECALL — 30 STEPS
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+Score std: 0.0
+Feature diagnostics: {'class_0_feature_mean': 0.0, 'class_1_feature_mean': 0.0, 'class_0_feature_std': 0.0, 'class_1_feature_std': 0.0, 'overall_feature_std': 0.0, 'feature_matrix_norm': 0.0}
+
+DELAYED RECALL — 60 STEPS
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+Score std: 0.0
+Feature diagnostics: {'class_0_feature_mean': 0.0, 'class_1_feature_mean': 0.0, 'class_0_feature_std': 0.0, 'class_1_feature_std': 0.0, 'overall_feature_std': 0.0, 'feature_matrix_norm': 0.0}
+
+HELD-OUT TIMING — 6 STEPS
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+
+HELD-OUT TIMING — 10 STEPS
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+
+PHASE 5 — FINAL SYMBOL CONTROL
+Final-symbol-only control: {'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+
+SHUFFLED-LABEL CONTROL
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+
+====================================================================
+SEED: 33 | MODE: STDP_ON
+====================================================================
+
+PHASE 1 — CALIBRATION
+overall_rate            : 0.07085
+exc_rate                : 0.07009
+inh_rate                : 0.07391
+silent_fraction         : 0.00000
+threshold_min           : 0.94277
+threshold_max           : 1.60000
+threshold_mean          : 1.57895
+lower_saturation        : 0.00000
+upper_saturation        : 0.92500
+
+PHASE 2 — UNSUPERVISED EXPOSURE
+STDP events: 134143
+Changed plastic synapses: 249
+Mean absolute weight change: 0.06648720604849265
+Threshold drift after calibration: 0.0
+
+PHASE 3 — READOUT CALIBRATION
+
+PHASE 4 — IMMEDIATE TEST
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+Score mean: 0.5
+Score std: 0.0
+Feature diagnostics: {'class_0_feature_mean': 0.0, 'class_1_feature_mean': 0.0, 'class_0_feature_std': 0.0, 'class_1_feature_std': 0.0, 'overall_feature_std': 0.0, 'feature_matrix_norm': 0.0}
+
+DELAYED RECALL — 30 STEPS
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+Score std: 0.0
+Feature diagnostics: {'class_0_feature_mean': 0.0, 'class_1_feature_mean': 0.0, 'class_0_feature_std': 0.0, 'class_1_feature_std': 0.0, 'overall_feature_std': 0.0, 'feature_matrix_norm': 0.0}
+
+DELAYED RECALL — 60 STEPS
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+Score std: 0.0
+Feature diagnostics: {'class_0_feature_mean': 0.0, 'class_1_feature_mean': 0.0, 'class_0_feature_std': 0.0, 'class_1_feature_std': 0.0, 'overall_feature_std': 0.0, 'feature_matrix_norm': 0.0}
+
+HELD-OUT TIMING — 6 STEPS
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+
+HELD-OUT TIMING — 10 STEPS
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+
+PHASE 5 — FINAL SYMBOL CONTROL
+Final-symbol-only control: {'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+
+SHUFFLED-LABEL CONTROL
+{'accuracy': 0.5, 'balanced_accuracy': 0.5, 'TN': 0, 'FP': 80, 'FN': 0, 'TP': 80, 'predicted_class_0': 0, 'predicted_class_1': 160}
+
+====================================================================
+FINAL AGGREGATE REPORT
+====================================================================
+
+MODE: STDP_OFF
+overall_rate mean = 0.06661 std = 0.00323
+exc_rate mean = 0.06574 std = 0.00345
+inh_rate mean = 0.07013 std = 0.00268
+immediate balanced accuracy: 0.5 +/- 0.0
+delay 30 balanced accuracy: 0.5 +/- 0.0
+delay 60 balanced accuracy: 0.5 +/- 0.0
+Mean changed synapses: 0.0
+Mean STDP events: 0.0
+
+MODE: STDP_ON
+overall_rate mean = 0.06661 std = 0.00323
+exc_rate mean = 0.06574 std = 0.00345
+inh_rate mean = 0.07013 std = 0.00268
+immediate balanced accuracy: 0.5 +/- 0.0
+delay 30 balanced accuracy: 0.5 +/- 0.0
+delay 60 balanced accuracy: 0.5 +/- 0.0
+Mean changed synapses: 231.67
+Mean STDP events: 106931.67
+
+====================================================================
+AUTOMATIC VALIDATION GATES
+====================================================================
+11 STDP_OFF | E/I activity: PASS | Threshold stability: FAIL | Immediate discrimination: FAIL | Delayed discrimination: FAIL
+11 STDP_ON | E/I activity: PASS | Threshold stability: FAIL | Immediate discrimination: FAIL | Delayed discrimination: FAIL
+22 STDP_OFF | E/I activity: PASS | Threshold stability: FAIL | Immediate discrimination: FAIL | Delayed discrimination: FAIL
+22 STDP_ON | E/I activity: PASS | Threshold stability: FAIL | Immediate discrimination: FAIL | Delayed discrimination: FAIL
+33 STDP_OFF | E/I activity: PASS | Threshold stability: FAIL | Immediate discrimination: FAIL | Delayed discrimination: FAIL
+33 STDP_ON | E/I activity: PASS | Threshold stability: FAIL | Immediate discrimination: FAIL | Delayed discrimination: FAIL
+
+PAIRED STDP EFFECT — IMMEDIATE
+Per-seed differences: [0.0, 0.0, 0.0]
+Mean difference: 0.0
+
+====================================================================
+EXPERIMENT 004R FINAL STATUS
+====================================================================
+E/I activity validated: True
+Homeostasis thresholds stable: False
+STDP changes weights: True
+STDP OFF remains unchanged: True
+Any immediate memory signal: False
+All delayed tests fail: True
+
+RESULT: HOMEOSTASIS CALIBRATION FAILURE
+Threshold saturation remains. Do not claim a memory pass.
+
+Runtime: 37.46 seconds
+====================================================================
+
+================================================================================
+CELL 30 | cell_30_nie_exp004s_observability_homeostasis.py | execution_count=None | lines=914 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+========================================================================
+NIE EXPERIMENT 004S
+NEURAL STATE OBSERVABILITY & HOMEOSTASIS
+========================================================================
+Network: 64 excitatory + 16 inhibitory
+Seeds: [11, 22, 33]
+Training trials: 160
+Sequences: AAB vs BAB
+Features: recent spikes + membrane voltage + synaptic current
+Blank delays: [0, 10, 30, 60]
+------------------------------------------------------------------------
+
+SEED 11 | STDP OFF
+Calibration: rate=0.0638 E=0.0626 I=0.0689 silent=0.000
+Thresholds: min=0.969 median=1.018 max=1.055 lower_sat=0.000 upper_sat=0.000
+STDP: events=0 changed_EE=0 mean_abs_delta=0.000000
+Mean symbol activity: [0.0276, 0.06771, 0.05677]
+Delay  0: BA=1.000 | separation=4.26827 | feature_norm=65.29573 | feature_std=0.083810 | pred0/pred1=[30, 30]
+Delay 10: BA=1.000 | separation=2.47816 | feature_norm=39.56932 | feature_std=0.039578 | pred0/pred1=[30, 30]
+Delay 30: BA=1.000 | separation=0.88634 | feature_norm=14.49324 | feature_std=0.013220 | pred0/pred1=[30, 30]
+Delay 60: BA=1.000 | separation=0.19027 | feature_norm=3.12003 | feature_std=0.002815 | pred0/pred1=[30, 30]
+
+SEED 11 | STDP ON
+Calibration: rate=0.0638 E=0.0626 I=0.0689 silent=0.000
+Thresholds: min=0.969 median=1.018 max=1.055 lower_sat=0.000 upper_sat=0.000
+STDP: events=203346 changed_EE=634 mean_abs_delta=0.114612
+Mean symbol activity: [0.03021, 0.07292, 0.06146]
+Delay  0: BA=1.000 | separation=3.89342 | feature_norm=75.91391 | feature_std=0.074568 | pred0/pred1=[30, 30]
+Delay 10: BA=1.000 | separation=2.17207 | feature_norm=45.31470 | feature_std=0.034910 | pred0/pred1=[30, 30]
+Delay 30: BA=1.000 | separation=0.77799 | feature_norm=16.67446 | feature_std=0.011163 | pred0/pred1=[30, 30]
+Delay 60: BA=1.000 | separation=0.16726 | feature_norm=3.59857 | feature_std=0.002366 | pred0/pred1=[30, 30]
+
+SEED 22 | STDP OFF
+Calibration: rate=0.0634 E=0.0637 I=0.0622 silent=0.000
+Thresholds: min=0.969 median=1.015 max=1.051 lower_sat=0.000 upper_sat=0.000
+STDP: events=0 changed_EE=0 mean_abs_delta=0.000000
+Mean symbol activity: [0.02708, 0.06562, 0.06042]
+Delay  0: BA=1.000 | separation=4.13675 | feature_norm=64.05548 | feature_std=0.081831 | pred0/pred1=[30, 30]
+Delay 10: BA=1.000 | separation=2.38630 | feature_norm=37.99373 | feature_std=0.038735 | pred0/pred1=[30, 30]
+Delay 30: BA=1.000 | separation=0.85371 | feature_norm=14.01621 | feature_std=0.012794 | pred0/pred1=[30, 30]
+Delay 60: BA=1.000 | separation=0.18332 | feature_norm=3.02106 | feature_std=0.002721 | pred0/pred1=[30, 30]
+
+SEED 22 | STDP ON
+Calibration: rate=0.0634 E=0.0637 I=0.0622 silent=0.000
+Thresholds: min=0.969 median=1.015 max=1.051 lower_sat=0.000 upper_sat=0.000
+STDP: events=231944 changed_EE=689 mean_abs_delta=0.097059
+Mean symbol activity: [0.02969, 0.07135, 0.06042]
+Delay  0: BA=1.000 | separation=3.81831 | feature_norm=71.11229 | feature_std=0.079475 | pred0/pred1=[30, 30]
+Delay 10: BA=1.000 | separation=2.14180 | feature_norm=39.69186 | feature_std=0.035972 | pred0/pred1=[30, 30]
+Delay 30: BA=1.000 | separation=0.76764 | feature_norm=14.65535 | feature_std=0.011849 | pred0/pred1=[30, 30]
+Delay 60: BA=1.000 | separation=0.16490 | feature_norm=3.16099 | feature_std=0.002519 | pred0/pred1=[30, 30]
+
+SEED 33 | STDP OFF
+Calibration: rate=0.0637 E=0.0628 I=0.0673 silent=0.013
+Thresholds: min=0.946 median=1.017 max=1.043 lower_sat=0.000 upper_sat=0.000
+STDP: events=0 changed_EE=0 mean_abs_delta=0.000000
+Mean symbol activity: [0.02448, 0.05729, 0.06667]
+Delay  0: BA=1.000 | separation=4.25531 | feature_norm=67.25596 | feature_std=0.083037 | pred0/pred1=[30, 30]
+Delay 10: BA=1.000 | separation=2.50625 | feature_norm=41.36507 | feature_std=0.039591 | pred0/pred1=[30, 30]
+Delay 30: BA=1.000 | separation=0.90191 | feature_norm=15.21349 | feature_std=0.013153 | pred0/pred1=[30, 30]
+Delay 60: BA=1.000 | separation=0.19376 | feature_norm=3.27629 | feature_std=0.002799 | pred0/pred1=[30, 30]
+
+SEED 33 | STDP ON
+Calibration: rate=0.0637 E=0.0628 I=0.0673 silent=0.013
+Thresholds: min=0.946 median=1.017 max=1.043 lower_sat=0.000 upper_sat=0.000
+STDP: events=208413 changed_EE=648 mean_abs_delta=0.104785
+Mean symbol activity: [0.02812, 0.05937, 0.07135]
+Delay  0: BA=1.000 | separation=3.82431 | feature_norm=73.72278 | feature_std=0.079030 | pred0/pred1=[30, 30]
+Delay 10: BA=1.000 | separation=2.20129 | feature_norm=44.93892 | feature_std=0.036090 | pred0/pred1=[30, 30]
+Delay 30: BA=1.000 | separation=0.79085 | feature_norm=16.60739 | feature_std=0.011649 | pred0/pred1=[30, 30]
+Delay 60: BA=1.000 | separation=0.16997 | feature_norm=3.58175 | feature_std=0.002471 | pred0/pred1=[30, 30]
+
+========================================================================
+PAIRED SUMMARY
+========================================================================
+Delay  0: OFF accuracy=1.000±0.000 | ON accuracy=1.000±0.000 | OFF separation=4.22011 | ON separation=3.84535
+Delay 10: OFF accuracy=1.000±0.000 | ON accuracy=1.000±0.000 | OFF separation=2.45691 | ON separation=2.17172
+Delay 30: OFF accuracy=1.000±0.000 | ON accuracy=1.000±0.000 | OFF separation=0.88065 | ON separation=0.77883
+Delay 60: OFF accuracy=1.000±0.000 | ON accuracy=1.000±0.000 | OFF separation=0.18912 | ON separation=0.16738
+
+AUTOMATIC DIAGNOSTIC GATES
+seed=11 STDP=OFF | E/I=PASS | threshold=PASS | observability=PASS
+seed=11 STDP=ON | E/I=PASS | threshold=PASS | observability=PASS
+seed=22 STDP=OFF | E/I=PASS | threshold=PASS | observability=PASS
+seed=22 STDP=ON | E/I=PASS | threshold=PASS | observability=PASS
+seed=33 STDP=OFF | E/I=PASS | threshold=PASS | observability=PASS
+seed=33 STDP=ON | E/I=PASS | threshold=PASS | observability=PASS
+
+FINAL VALIDATION
+Numerical checks: PASS
+STDP-OFF control checks: PASS
+Frozen-homeostasis checks: PASS
+
+INTERPRETATION RULES
+1. Weight changes alone do not prove behavioral learning.
+2. Diagnostic decoding is not proof of memory or reasoning.
+3. Chance-level decoding means class separation was not demonstrated.
+4. Nonzero features with chance decoding mean active state,
+   but no demonstrated class information.
+5. This fixed-protocol readout is not a generalization benchmark.
+
+EXPERIMENT 004S COMPLETE
+========================================================================
+
+================================================================================
+CELL 31 | cell_31_nie_exp005_integrated_validation.py | execution_count=None | lines=1217 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+============================================================================
+NIE EXPERIMENT 005
+INTEGRATED NEURAL ENGINE VALIDATION
+============================================================================
+Initial population: 64 E + 16 I = 80
+Growth test: +4 controlled E neurons
+Tasks: AAB vs BAB; then C-containing sequences
+Tests: STDP, structural growth, pruning, memory,
+       generalization and continual-learning retention
+----------------------------------------------------------------------------
+STRUCTURAL seed=11: 80 -> 84 neurons | new_edges=64 | pruned_edges=6
+STRUCTURAL seed=22: 80 -> 84 neurons | new_edges=68 | pruned_edges=9
+STRUCTURAL seed=33: 80 -> 84 neurons | new_edges=74 | pruned_edges=8
+
+SEED 11 | STDP OFF
+E/I rates: E=0.0545, I=0.0568, silent=0.000
+STDP events=0 | changed_EE=0 | mean_abs_delta=0.000000
+Generalization    canonical: BA=1.000, sep=3.4736, pred0/1=40/40
+Generalization   duration_8: BA=0.000, sep=2.9443, pred0/1=40/40
+Generalization  duration_12: BA=0.500, sep=3.5149, pred0/1=0/80
+Generalization amplitude_085: BA=0.500, sep=2.7914, pred0/1=0/80
+Generalization    noise_010: BA=0.662, sep=2.5022, pred0/1=21/59
+Generalization     combined: BA=0.500, sep=2.3648, pred0/1=0/80
+Delay  0: BA=1.000, sep=3.47357, norm=51.2759
+Delay 10: BA=0.500, sep=2.09242, norm=31.9350
+Delay 30: BA=0.500, sep=0.75664, norm=12.0101
+Delay 60: BA=0.500, sep=0.16299, norm=2.6172
+Continual retention: before=1.000, after=1.000, drop=0.000
+
+SEED 11 | STDP ON
+E/I rates: E=0.0545, I=0.0568, silent=0.000
+STDP events=148107 | changed_EE=607 | mean_abs_delta=0.009744
+Generalization    canonical: BA=1.000, sep=2.7337, pred0/1=40/40
+Generalization   duration_8: BA=0.500, sep=2.5457, pred0/1=80/0
+Generalization  duration_12: BA=0.500, sep=4.1346, pred0/1=80/0
+Generalization amplitude_085: BA=0.500, sep=3.1267, pred0/1=80/0
+Generalization    noise_010: BA=0.425, sep=2.4476, pred0/1=70/10
+Generalization     combined: BA=0.500, sep=2.1904, pred0/1=80/0
+Delay  0: BA=1.000, sep=2.73372, norm=57.3332
+Delay 10: BA=0.500, sep=1.60596, norm=34.5936
+Delay 30: BA=0.500, sep=0.57836, norm=13.0853
+Delay 60: BA=0.500, sep=0.12446, norm=2.8624
+Continual retention: before=1.000, after=0.500, drop=0.500
+
+SEED 22 | STDP OFF
+E/I rates: E=0.0559, I=0.0570, silent=0.000
+STDP events=0 | changed_EE=0 | mean_abs_delta=0.000000
+Generalization    canonical: BA=1.000, sep=3.6993, pred0/1=40/40
+Generalization   duration_8: BA=0.500, sep=3.6543, pred0/1=0/80
+Generalization  duration_12: BA=0.500, sep=3.2505, pred0/1=0/80
+Generalization amplitude_085: BA=0.500, sep=3.0612, pred0/1=0/80
+Generalization    noise_010: BA=0.463, sep=2.0397, pred0/1=37/43
+Generalization     combined: BA=0.500, sep=2.2293, pred0/1=0/80
+Delay  0: BA=1.000, sep=3.69926, norm=49.9031
+Delay 10: BA=0.500, sep=2.15210, norm=30.7105
+Delay 30: BA=0.500, sep=0.77137, norm=11.6670
+Delay 60: BA=0.500, sep=0.16587, norm=2.5530
+Continual retention: before=1.000, after=1.000, drop=0.000
+
+SEED 22 | STDP ON
+E/I rates: E=0.0559, I=0.0570, silent=0.000
+STDP events=152280 | changed_EE=669 | mean_abs_delta=0.009871
+Generalization    canonical: BA=1.000, sep=3.4188, pred0/1=40/40
+Generalization   duration_8: BA=0.500, sep=2.4887, pred0/1=0/80
+Generalization  duration_12: BA=1.000, sep=3.7091, pred0/1=40/40
+Generalization amplitude_085: BA=0.500, sep=2.5450, pred0/1=0/80
+Generalization    noise_010: BA=0.537, sep=2.0566, pred0/1=73/7
+Generalization     combined: BA=0.513, sep=2.1545, pred0/1=73/7
+Delay  0: BA=1.000, sep=3.41876, norm=55.0126
+Delay 10: BA=0.500, sep=1.95306, norm=33.1315
+Delay 30: BA=0.500, sep=0.70604, norm=12.4984
+Delay 60: BA=0.500, sep=0.15237, norm=2.7303
+Continual retention: before=1.000, after=0.500, drop=0.500
+
+SEED 33 | STDP OFF
+E/I rates: E=0.0520, I=0.0563, silent=0.013
+STDP events=0 | changed_EE=0 | mean_abs_delta=0.000000
+Generalization    canonical: BA=1.000, sep=3.8165, pred0/1=40/40
+Generalization   duration_8: BA=0.500, sep=2.9447, pred0/1=80/0
+Generalization  duration_12: BA=0.500, sep=3.6000, pred0/1=80/0
+Generalization amplitude_085: BA=0.500, sep=2.7350, pred0/1=0/80
+Generalization    noise_010: BA=0.475, sep=2.8760, pred0/1=68/12
+Generalization     combined: BA=0.500, sep=2.0872, pred0/1=78/2
+Delay  0: BA=1.000, sep=3.81647, norm=51.1346
+Delay 10: BA=0.500, sep=2.24643, norm=31.6758
+Delay 30: BA=0.500, sep=0.80475, norm=11.8836
+Delay 60: BA=0.500, sep=0.17304, norm=2.5892
+Continual retention: before=1.000, after=1.000, drop=0.000
+
+SEED 33 | STDP ON
+E/I rates: E=0.0520, I=0.0563, silent=0.013
+STDP events=121336 | changed_EE=529 | mean_abs_delta=0.008295
+Generalization    canonical: BA=1.000, sep=3.3321, pred0/1=40/40
+Generalization   duration_8: BA=0.500, sep=2.6834, pred0/1=0/80
+Generalization  duration_12: BA=0.500, sep=3.7215, pred0/1=0/80
+Generalization amplitude_085: BA=1.000, sep=2.7100, pred0/1=40/40
+Generalization    noise_010: BA=0.512, sep=2.6357, pred0/1=25/55
+Generalization     combined: BA=0.500, sep=2.2395, pred0/1=0/80
+Delay  0: BA=1.000, sep=3.33209, norm=53.9316
+Delay 10: BA=0.500, sep=1.97599, norm=32.3054
+Delay 30: BA=0.500, sep=0.71837, norm=12.0684
+Delay 60: BA=0.500, sep=0.15506, norm=2.6317
+Continual retention: before=1.000, after=0.500, drop=0.500
+
+============================================================================
+PAIRED SUMMARY
+============================================================================
+
+STDP OFF
+   canonical: 1.000 +/- 0.000
+  duration_8: 0.333 +/- 0.236
+ duration_12: 0.500 +/- 0.000
+amplitude_085: 0.500 +/- 0.000
+   noise_010: 0.533 +/- 0.091
+    combined: 0.500 +/- 0.000
+delay  0: BA=1.000 +/- 0.000, sep=3.66310
+delay 10: BA=0.500 +/- 0.000, sep=2.16365
+delay 30: BA=0.500 +/- 0.000, sep=0.77759
+delay 60: BA=0.500 +/- 0.000, sep=0.16730
+continual accuracy drop: 0.000 +/- 0.000
+
+STDP ON
+   canonical: 1.000 +/- 0.000
+  duration_8: 0.500 +/- 0.000
+ duration_12: 0.667 +/- 0.236
+amplitude_085: 0.667 +/- 0.236
+   noise_010: 0.492 +/- 0.048
+    combined: 0.504 +/- 0.006
+delay  0: BA=1.000 +/- 0.000, sep=3.16152
+delay 10: BA=0.500 +/- 0.000, sep=1.84500
+delay 30: BA=0.500 +/- 0.000, sep=0.66759
+delay 60: BA=0.500 +/- 0.000, sep=0.14396
+continual accuracy drop: 0.500 +/- 0.000
+
+============================================================================
+MECHANISM VALIDATION
+============================================================================
+PASS: recurrent LIF network executes
+PASS: E/I population metrics are finite
+PASS: STDP-OFF leaves plastic weights unchanged
+PASS: controlled growth adds requested neurons
+PASS: structural pruning removes weak E-E edges
+PASS: delayed-state probes execute
+PASS: generalization probes execute
+PASS: continual-learning retention probe executes
+
+Performance gates are reported, not forced to pass.
+
+NOT IMPLEMENTED:
+- Reward-modulated learning
+- Autonomous neuron-growth decision policy
+- Long-term memory consolidation
+- Neural language generation
+- General reasoning
+
+Runtime: 35.01 seconds
+EXPERIMENT 005 COMPLETE
+============================================================================
+
+================================================================================
+CELL 32 | cell_32_nie_exp006_integrated_learning_memory.py | execution_count=None | lines=679 | images_stripped=0 | errors=1
+================================================================================
+--- [output 0 | stream:stdout] ---
+========================================================================
+NEURAL INTELLIGENCE ENGINE — EXPERIMENT 006
+INTEGRATED LEARNING & MEMORY VALIDATION
+========================================================================
+
+MODE: OFF
+--- [output 1 | error:ValueError] ---
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 240 is different from 80)
+---------------------------------------------------------------------------
+ValueError                                Traceback (most recent call last)
+/tmp/ipykernel_2014/2914694339.py in <cell line: 0>()
+    591 
+    592     for seed in SEEDS:
+--> 593         result = run_condition(
+    594             seed,
+    595             mode,
+
+/tmp/ipykernel_2014/2914694339.py in run_condition(seed, learning_mode, growth)
+    454             reward = 1 if action == y_train[episode] else -1
+    455         else:
+--> 456             action = predict(core, features)
+    457             reward = 1 if action == y_train[episode] else -1
+    458 
+
+/tmp/ipykernel_2014/2914694339.py in predict(core, features)
+    408 def predict(core, features):
+    409     return int(np.argmax(
+--> 410         core.readout_W @ features + core.readout_bias
+    411     ))
+    412 
+
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 240 is different from 80)
+
+================================================================================
+CELL 33 | cell_33_nie_core_v1_pytorch.py | execution_count=None | lines=1139 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+torch 2.14.1+cpu | CUDA available: False
+
+[PASS   ] A1 construction & shapes                     0.47s  N=128 (E=102, I=26), trainable params=18204
+[PASS   ] A2 config validation                         0.00s  11 invalid configs rejected
+[PASS   ] A3 Dale's law, mask, spectral radius         0.08s  spectral radius at init = 0.900 (target 0.9)
+[PASS   ] A4 heterogeneous time constants valid        0.05s  all taus inside bounds, distinct values, decay factors in (0,1)
+[PASS   ] B1 single/multi-step, batch sizes            0.23s  shapes OK for (B,T) in [(1,1),(1,20),(3,1),(3,17),(8,40)]
+[PASS   ] B2 variable sequence lengths                 0.19s  padding masked, final state held at last valid step, equals solo run
+[PASS   ] C1 ALIF step vs closed form                  0.05s  ALIF update matches closed form (59/102 neurons spike on step 1)
+[PASS   ] C2 E/I spiking, discrete, adaptation         0.39s  E rate=0.0146, I rate=0.0655 spikes/step, max theta_E=1.130, issues=[]
+[PASS   ] C3 refractory behaviour                      0.27s  no spikes within 3 steps of a previous spike (E population)
+[PASS   ] C4 surrogate function                        0.01s  forward is Heaviside; backward equals 1/(1+gamma|x|)^2
+[PASS   ] D1 gradients finite & present                0.29s  grad norms: tau_mem_e=4.93e-02, tau_adapt_e=4.58e-04, tau_mem_i=1.57e-03, tau_adapt_i=3.48e-05, w_rec=3.62e-03
+[PASS   ] D2 gradient through time                     0.42s  |d y_T / d x_(0..9)| = 3.810e+00
+[PASS   ] E1 reset / no leakage                        0.38s  fresh runs identical; carried state differs (state is real, resets are complete)
+[PASS   ] E2 determinism & seeds                       0.37s  same seed -> identical params and outputs; different seed -> different params
+[PASS   ] F1 long-run stability                        2.35s  T=1500: max|v|=7.81, rates E=0.0137/I=0.0626, clamp fraction=0.0000
+[PASS   ] F2 instability detection                     0.05s  NaN, Inf and 1e7-amplitude inputs raised NumericalInstabilityError (NIECore: membrane potential exploded (max |v| = 2....)
+[PASS   ] H1 homeostasis bounded & isolated            0.64s  first step mean offset=-0.0067; bounds held; saturation reported
+[PASS   ] H2 homeostasis direction/effect              7.20s  directions correct; mean |rate - target| 0.0216 -> 0.0032 (informational, not a pass criterion)
+--- [output 1 | stream:stderr] ---
+/tmp/ipykernel_663/880674601.py:1041: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  losses.append(float(loss))
+--- [output 2 | stream:stdout] ---
+[PASS   ] G1 learning smoke test                      34.99s  train loss 0.5736 -> 0.4085 (mean of first/last 5 steps); held-out phases loss 0.4031; reference: zero-pred 0.4994, persistence 0.0636. Optimizer + gradient path verified only; NOT evidence of generalisation or intelligence.
+[PASS   ] H3 CPU device                                0.03s  model and outputs on CPU
+[NOT RUN] H4 CUDA device                               0.00s  NOT RUN: CUDA not available
+[PASS   ] I1 integrity validator                       0.16s  normal run issues=[]; zero-input run flagged: ['population nearly silent (dead E=100%, I=100%)']
+
+SUMMARY: 21 passed, 0 failed, 1 not run, of 22
+
+================================================================================
+CELL 34 | cell_34_nie_batch2_v1_22tests.py | execution_count=None | lines=3203 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+--- task/data self-tests (NumPy) ---
+[PASS] determinism                                same seed -> identical batch
+[PASS] targets are next symbols                   target[t] == symbol[t+1] for all tasks; no mask on the final symbol
+[PASS] motif rule, held-out combos, baselines     1-gram optimum acc=0.501, persistence=0.000, 0 overlapping sequences
+[PASS] paired-associate mapping-level split       mapping-level split (train/test mappings per n: n=1: 3/1, n=2: 9/3, n=3: 18/6, n=4: 18/6); n=3 uses 18 train / 6 test mappings, 0 shared; 1-gram optimum acc=0.063
+[PASS] paired-associate sequence-level split (legacy) sequence-level split: sequences disjoint but 24 mapping(s) shared (as expected)
+[PASS] recall task                                1-gram optimum acc=0.310 (chance 0.25)
+[PASS] metrics                                    accuracy / balanced accuracy correct on a hand example
+torch 2.14.1+cpu | CUDA: False
+=== NIE BATCH 2 TESTS ===
+[PASS   ] 01 config validation                            0.0s  10 invalid configs rejected (incl. readout_from='all'); readout_from='E' accepted
+[PASS   ] 02 construction, shapes, parameter groups       0.4s  logits (3, 12, 16), groups ['fast_meta', 'head', 'input', 'recurrent', 'time_constants', 'wm']
+[PASS   ] 03 Core v1 equivalence (mechanisms off)         0.2s  spikes, rates, final state and window summaries identical to NIECore.forward
+--- [output 1 | stream:stderr] ---
+/tmp/ipykernel_5966/2191775155.py:2701: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  eta_pre = float(F.softplus(fp.raw_eta[0 if pre < NE else 1]))
+--- [output 2 | stream:stdout] ---
+[PASS   ] 04 fast update direction/bound/decay/mod        0.2s  synapse (0,1) exists, (0,2) does not; potentiation=eta, depression, zero-modulation, +/-bound(0.434) and decay verified
+[PASS   ] 05 Dale's law under fast plasticity             0.0s  E columns >= 0 and I columns <= 0 for arbitrary delta (incl. |delta| >> weights)
+[PASS   ] 06 fast plasticity specificity (mechanism)      0.4s  mean block potentiation A->B 0.0167 > C->B 0.0097, A->C 0.0107
+[PASS   ] 07 fast reset/persistence/batch-specific        0.6s  carry == one long run; reset clears fast+WM but keeps the store; per-episode isolation
+[PASS   ] 08 slow/fast pathway separation                11.0s  fast state is not a parameter; forward never touches slow weights; optimizer never touches fast state
+[PASS   ] 09 gradients (all groups, eta)                  0.4s  grad norms input=9.9e-02, recurrent=7.8e-03, time_constants=5.2e-02, fast_meta=9.6e-03, wm=2.7e-01, head=3.8e+00
+[PASS   ] 10 working memory unit                          0.0s  write -> retained over 100 closed-gate steps -> overwritten when gate reopens
+[PASS   ] 11 working memory in system                     0.2s  WM changes outputs when lesioned; state held under padding
+[PASS   ] 12 episodic write/read/capacity                 0.0s  empty-store validity, exact retrieval, FIFO eviction, write mask, min_score, inspection
+[PASS   ] 13 episodic isolation & persistence             0.2s  read path independent of meta; store persists across episode reset and clears on request
+[PASS   ] 14 episodic stores neural values only           0.1s  stored values are detached spike-rate summaries (no symbol ids / labels stored)
+[PASS   ] 15 replay integrity                             0.0s  capacity/reservoir, disjointness check, causal targets, loss-based selection
+[PASS   ] 16 consolidation interface                      1.1s  replay-only and mixed steps update slow weights only; populated store (22 entries) and WM state unchanged (replay loss 2.796)
+[PASS   ] 17 variable lengths, all modules                0.4s  padded batch member equals its solo run (logits, fast, WM, episodic store)
+[PASS   ] 18 numerical stability                          1.8s  720 steps finite; max|delta|=0.348 <= bound 0.348; max|v|=7.21; NaN/huge input raised
+[PASS   ] 19 data / leakage integrity                     0.0s  inputs contain only the current symbol; target absent from its prediction window; paired-associate train/test MAPPINGS and sequences disjoint
+[PASS   ] 20 end-to-end train + infer                    14.4s  loss 2.327 -> 1.139 (all mechanisms on); inference acc 0.542 -- plumbing only, NOT a capability claim
+[PARTIAL] 21 device (CPU / CUDA)                          0.1s  CPU OK; CUDA part NOT RUN: CUDA not available
+[PARTIAL] 22 Core v1 regression suite                    18.8s  22 Core v1 tests re-executed, 0 failures; NOT RUN: H4 CUDA device
+
+SUMMARY: 20 passed, 2 partial (some sub-check NOT RUN), 0 failed of 22
+
+=== EXPERIMENTS (profile=quick, seeds=[0], iters=40) ===
+Experiments REPORT outcomes against baselines and controls; a negative result is not a test failure.
+
+--- E1 temporal learning
+    held-out combos lag0: trained 1.000 +/- 0.000 (n=1) | frozen random core 0.908 +/- 0.000 (n=1) | 1-gram optimum 0.377 | persistence 0.000
+    held-out combos lag1: trained 0.838 +/- 0.000 (n=1) | frozen random core 0.926 +/- 0.000 (n=1) | 1-gram optimum 0.496 | persistence 0.000
+    held-out combos lag2: trained 1.000 +/- 0.000 (n=1) | frozen random core 0.736 +/- 0.000 (n=1) | 1-gram optimum 0.496 | persistence 0.000
+    held-out combos lag3: trained 0.856 +/- 0.000 (n=1) | frozen random core 0.556 +/- 0.000 (n=1) | 1-gram optimum 0.496 | persistence 0.000
+    VERDICT: SUPPORTED (indicative, n=1): trained system beats the last-symbol-only optimum on held-out combos (lag1); per-seed gains ['0.342']
+    (7.2s)
+--- E2 fast plasticity
+    [held-out MAPPINGS] plasticity ON 0.170 +/- 0.000 (n=1) | OFF (trained with OFF) 0.167 +/- 0.000 (n=1) | ON-trained, plasticity lesioned at test 0.170 +/- 0.000 (n=1) | chance 0.333, 1-gram optimum 0.053
+    VERDICT: NOT SUPPORTED: fast plasticity ON beats OFF on held-out paired-associate episodes; mean gain 0.003, per-seed ['0.003']
+    (11.4s)
+--- E3 working memory
+    delay 1 windows: WM-on 1.000 +/- 0.000 (n=1) | WM-off 1.000 +/- 0.000 (n=1) | on-trained, WM zeroed 1.000 +/- 0.000 (n=1) | core reset 0.490 +/- 0.000 (n=1)  (trained delays)  chance 0.250
+    delay 3 windows: WM-on 0.719 +/- 0.000 (n=1) | WM-off 0.719 +/- 0.000 (n=1) | on-trained, WM zeroed 0.719 +/- 0.000 (n=1) | core reset 0.500 +/- 0.000 (n=1)  (trained delays)  chance 0.250
+    delay 5 windows: WM-on 0.229 +/- 0.000 (n=1) | WM-off 0.229 +/- 0.000 (n=1) | on-trained, WM zeroed 0.229 +/- 0.000 (n=1) | core reset 0.167 +/- 0.000 (n=1)  (UNSEEN delay)  chance 0.250
+    delay 8 windows: WM-on 0.198 +/- 0.000 (n=1) | WM-off 0.198 +/- 0.000 (n=1) | on-trained, WM zeroed 0.198 +/- 0.000 (n=1) | core reset 0.333 +/- 0.000 (n=1)  (UNSEEN delay)  chance 0.250
+    VERDICT: NOT SUPPORTED: WM-on beats WM-off at delay 3; mean gain 0.000, per-seed ['0.000']
+    (4.2s)
+--- E4a episodic protocol
+    load  4 noise 0.0: top-1 retrieval of the correct stored episode 1.00 (chance 0.25)
+    load  4 noise 0.3: top-1 retrieval of the correct stored episode 1.00 (chance 0.25)
+    load  4 noise 0.6: top-1 retrieval of the correct stored episode 0.75 (chance 0.25)
+    load 16 noise 0.0: top-1 retrieval of the correct stored episode 1.00 (chance 0.06)
+    load 16 noise 0.3: top-1 retrieval of the correct stored episode 1.00 (chance 0.06)
+    load 16 noise 0.6: top-1 retrieval of the correct stored episode 0.75 (chance 0.06)
+    load 32 noise 0.0: top-1 retrieval of the correct stored episode 1.00 (chance 0.03)
+    load 32 noise 0.3: top-1 retrieval of the correct stored episode 1.00 (chance 0.03)
+    load 32 noise 0.6: top-1 retrieval of the correct stored episode 0.72 (chance 0.03)
+    episode 0 queried after 8 intervening writes (capacity 32): retrieved=True (expected True)
+    episode 0 queried after 31 intervening writes (capacity 32): retrieved=True (expected True)
+    episode 0 queried after 40 intervening writes (capacity 32): retrieved=False (expected False)
+    (0.2s)
+--- E4b episodic in-task
+    [held-out MAPPINGS] episodic ON 0.753 +/- 0.000 (n=1) | OFF 0.215 +/- 0.000 (n=1) | ON-trained, memory lesioned at test 0.156 +/- 0.000 (n=1) | chance 0.333
+    VERDICT: SUPPORTED (indicative, n=1): episodic memory ON beats OFF on held-out paired-associate episodes; per-seed gains ['0.538']
+    (7.7s)
+--- E5 replay / retention
+    seed 0: task-A held-out acc before B 1.000 (1-gram optimum 0.505) | after B without replay 1.000 | after B with replay 1.000 | forgetting +0.000 | replay retention gain +0.000
+    forgetting (A acc before B minus after B, no replay): 0.000 +/- 0.000 (n=1)
+    replay retention gain (with replay minus without): 0.000 +/- 0.000 (n=1)
+    seeds where task A was learned and forgetting >= 0.05: 0/1
+    VERDICT: INCONCLUSIVE: no seed showed forgetting >= 0.05 without replay; replay cannot be assessed (this is NOT evidence against replay)
+    (16.6s)
+
+================================================================================
+CELL 35 | cell_35_nie_batch2_v2_29tests.py | execution_count=1 | lines=3572 | images_stripped=0 | errors=0
+================================================================================
+--- [output 0 | stream:stdout] ---
+torch 2.14.1+cpu | CUDA available: False (experiments run on CPU; CUDA is exercised only by test 21 when present)
+--- task/data self-tests (NumPy) ---
+[PASS] determinism                                same seed -> identical batch
+[PASS] targets are next symbols                   target[t] == symbol[t+1] for all tasks; no mask on the final symbol
+[PASS] motif rule, held-out combos, baselines     1-gram optimum acc=0.501, persistence=0.000, 0 overlapping sequences
+[PASS] paired-associate mapping-level split       mapping-level split (train/test mappings per n: n=1: 3/1, n=2: 9/3, n=3: 18/6, n=4: 18/6); n=3 uses 18 train / 6 test mappings, 0 shared; 1-gram optimum acc=0.063
+[PASS] paired-associate sequence-level split (legacy) sequence-level split: sequences disjoint but 24 mapping(s) shared (as expected)
+[PASS] recall task                                1-gram optimum acc=0.310 (chance 0.25)
+[PASS] metrics                                    accuracy / balanced accuracy correct on a hand example
+torch 2.14.1+cpu | CUDA: False
+=== NIE BATCH 2 TESTS ===
+[PASS   ] 01 config validation                            0.0s  10 invalid configs rejected (incl. readout_from='all'); readout_from='E' accepted
+[PASS   ] 02 construction, shapes, parameter groups       0.4s  logits (3, 12, 16), groups ['fast_meta', 'head', 'input', 'recurrent', 'time_constants', 'wm']
+[PASS   ] 03 Core v1 equivalence (mechanisms off)         0.2s  spikes, rates, final state and window summaries identical to NIECore.forward
+--- [output 1 | stream:stderr] ---
+/tmp/ipykernel_13633/4036375895.py:2895: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  eta_pre = float(F.softplus(fp.raw_eta[0 if pre < NE else 1]))
+--- [output 2 | stream:stdout] ---
+[PASS   ] 04 fast update direction/bound/decay/mod        0.2s  synapse (0,1) exists, (0,2) does not; potentiation=eta, depression, zero-modulation, +/-bound(0.434) and decay verified
+[PASS   ] 05 Dale's law under fast plasticity             0.0s  E columns >= 0 and I columns <= 0 for arbitrary delta (incl. |delta| >> weights)
+[PASS   ] 06 fast plasticity specificity (mechanism)      0.3s  mean block potentiation A->B 0.0167 > C->B 0.0097, A->C 0.0107
+[PASS   ] 07 fast reset/persistence/batch-specific        0.4s  carry == one long run; reset clears fast+WM but keeps the store; per-episode isolation
+[PASS   ] 08 slow/fast pathway separation                 7.2s  fast state is not a parameter; forward never touches slow weights; optimizer never touches fast state
+[PASS   ] 09 gradients (all groups, eta)                  0.3s  grad norms input=9.9e-02, recurrent=7.8e-03, time_constants=5.2e-02, fast_meta=9.6e-03, wm=2.7e-01, head=3.8e+00
+[PASS   ] 10 working memory unit                          0.0s  write -> retained over 100 closed-gate steps -> overwritten when gate reopens
+[PASS   ] 11 working memory in system                     0.3s  WM changes outputs when lesioned; state held under padding
+[PASS   ] 12 episodic write/read/capacity                 0.0s  empty-store validity, exact retrieval, FIFO eviction, write mask, min_score, inspection
+[PASS   ] 13 episodic isolation & persistence             0.2s  read path independent of meta; store persists across episode reset and clears on request
+[PASS   ] 14 episodic stores neural values only           0.1s  stored values are detached spike-rate summaries (no symbol ids / labels stored)
+[PASS   ] 15 replay integrity                             0.0s  capacity/reservoir, disjointness check, causal targets, loss-based selection
+[FAIL   ] 16 consolidation interface                      0.5s  NameError: name 'system' is not defined (line 2294)
+[PASS   ] 17 variable lengths, all modules                0.2s  padded batch member equals its solo run (logits, fast, WM, episodic store)
+[PASS   ] 18 numerical stability                          1.7s  720 steps finite; max|delta|=0.348 <= bound 0.348; max|v|=7.21; NaN/huge input raised
+[PASS   ] 19 data / leakage integrity                     0.1s  inputs contain only the current symbol; target absent from its prediction window; paired-associate train/test MAPPINGS and sequences disjoint
+[PASS   ] 20 end-to-end train + infer                    23.3s  loss 2.327 -> 1.139 (all mechanisms on); inference acc 0.542 -- plumbing only, NOT a capability claim
+[PARTIAL] 21 device (CPU / CUDA)                          0.2s  CPU OK; CUDA part NOT RUN: CUDA not available
+[PARTIAL] 22 Core v1 regression suite                    64.0s  22 Core v1 tests re-executed, 0 failures; NOT RUN: H4 CUDA device
+[PASS   ] 23 episodic eval-only meta per window           0.5s  write k carries key-window id; shape validation; logits and retrieval independent of meta
+[PASS   ] 24 episode / batch isolation                    0.9s  episode 0 identical with different batch partners and after an unrelated episode (logits, store, fast, WM)
+[PASS   ] 25 store swap control well-formed               0.3s  roll_store correct; swap changes output; read-only probe leaves store intact; read-off ignores store
+[PASS   ] 26 validation verdict logic                     0.0s  SUPPORTED / NOT REPLICATED / INCONCLUSIVE (donor, retrieval, swap, lesion, mixed sizes) classified as designed
+[PASS   ] 27 training reproducibility                     2.1s  identical seed + data stream -> bit-identical parameters and buffers after 3 training steps; different stream differs
+[PASS   ] 28 dtype / device consistency                   0.7s  float32 and float64 models keep every state/output tensor in the model dtype on CPU; other-dtype input is cast
+  n=2 seed 0: ON 0.375 OFF 0.312 lesion 0.312 | probe-protocol own 0.375 swapped 0.375 donor-follow 0.400 | retrieval valid 1.00 same-cue 1.00 | prior 0.000 (1s)
+[PASS   ] 29 validation protocol smoke                    1.2s  1 seed x n_pairs=2 x 3 iterations ran; n_pos=16, retrieval valid 1.00 (protocol check only)
+
+SUMMARY: 26 passed, 2 partial (some sub-check NOT RUN), 1 failed of 29
+
+=== EXPERIMENTS (profile=quick, seeds=[0], iters=40) ===
+Experiments REPORT outcomes against baselines and controls; a negative result is not a test failure.
+
+--- E1 temporal learning
+    held-out combos lag0: trained 1.000 +/- 0.000 (n=1) | frozen random core 0.908 +/- 0.000 (n=1) | 1-gram optimum 0.377 | persistence 0.000
+    held-out combos lag1: trained 0.838 +/- 0.000 (n=1) | frozen random core 0.926 +/- 0.000 (n=1) | 1-gram optimum 0.496 | persistence 0.000
+    held-out combos lag2: trained 1.000 +/- 0.000 (n=1) | frozen random core 0.736 +/- 0.000 (n=1) | 1-gram optimum 0.496 | persistence 0.000
+    held-out combos lag3: trained 0.856 +/- 0.000 (n=1) | frozen random core 0.556 +/- 0.000 (n=1) | 1-gram optimum 0.496 | persistence 0.000
+    VERDICT: SUPPORTED (indicative, n=1): trained system beats the last-symbol-only optimum on held-out combos (lag1); per-seed gains ['0.342']
+    (13.0s)
+--- E2 fast plasticity
+    [held-out MAPPINGS] plasticity ON 0.170 +/- 0.000 (n=1) | OFF (trained with OFF) 0.167 +/- 0.000 (n=1) | ON-trained, plasticity lesioned at test 0.170 +/- 0.000 (n=1) | chance 0.333, 1-gram optimum 0.053
+    train loss (mean of last 10 iters) ON 1.521 +/- 0.000 (n=1) | OFF 1.521 +/- 0.000 (n=1) (uniform over 3 values = 1.099)
+    VERDICT: NOT SUPPORTED: fast plasticity ON beats OFF on held-out paired-associate episodes; mean gain 0.003, per-seed ['0.003']
+    (18.2s)
+--- E3 working memory
+    delay 1 windows: WM-on 1.000 +/- 0.000 (n=1) | WM-off 1.000 +/- 0.000 (n=1) | on-trained, WM zeroed 1.000 +/- 0.000 (n=1) | core reset 0.490 +/- 0.000 (n=1)  (trained delays)  chance 0.250
+    delay 3 windows: WM-on 0.719 +/- 0.000 (n=1) | WM-off 0.719 +/- 0.000 (n=1) | on-trained, WM zeroed 0.719 +/- 0.000 (n=1) | core reset 0.500 +/- 0.000 (n=1)  (trained delays)  chance 0.250
+    delay 5 windows: WM-on 0.229 +/- 0.000 (n=1) | WM-off 0.229 +/- 0.000 (n=1) | on-trained, WM zeroed 0.229 +/- 0.000 (n=1) | core reset 0.167 +/- 0.000 (n=1)  (UNSEEN delay)  chance 0.250
+    delay 8 windows: WM-on 0.198 +/- 0.000 (n=1) | WM-off 0.198 +/- 0.000 (n=1) | on-trained, WM zeroed 0.198 +/- 0.000 (n=1) | core reset 0.333 +/- 0.000 (n=1)  (UNSEEN delay)  chance 0.250
+    train loss (mean of last 10 iters) WM-on 1.133 +/- 0.000 (n=1) | WM-off 1.421 +/- 0.000 (n=1) (uniform over 4 items = 1.386)
+    VERDICT: NOT SUPPORTED: WM-on beats WM-off at delay 3; mean gain 0.000, per-seed ['0.000']
+    (7.8s)
+--- E4a episodic protocol
+    load  4 noise 0.0: top-1 retrieval of the correct stored episode 1.00 (chance 0.25)
+    load  4 noise 0.3: top-1 retrieval of the correct stored episode 1.00 (chance 0.25)
+    load  4 noise 0.6: top-1 retrieval of the correct stored episode 0.75 (chance 0.25)
+    load 16 noise 0.0: top-1 retrieval of the correct stored episode 1.00 (chance 0.06)
+    load 16 noise 0.3: top-1 retrieval of the correct stored episode 1.00 (chance 0.06)
+    load 16 noise 0.6: top-1 retrieval of the correct stored episode 0.75 (chance 0.06)
+    load 32 noise 0.0: top-1 retrieval of the correct stored episode 1.00 (chance 0.03)
+    load 32 noise 0.3: top-1 retrieval of the correct stored episode 1.00 (chance 0.03)
+    load 32 noise 0.6: top-1 retrieval of the correct stored episode 0.72 (chance 0.03)
+    episode 0 queried after 8 intervening writes (capacity 32): retrieved=True (expected True)
+    episode 0 queried after 31 intervening writes (capacity 32): retrieved=True (expected True)
+    episode 0 queried after 40 intervening writes (capacity 32): retrieved=False (expected False)
+    (0.3s)
+--- E4b episodic in-task
+    [held-out MAPPINGS] episodic ON 0.753 +/- 0.000 (n=1) | OFF 0.215 +/- 0.000 (n=1) | ON-trained, memory lesioned at test 0.156 +/- 0.000 (n=1) | uniform-over-3 chance 0.333 (note: a memory-less model trained on OTHER mappings is not at 0.333 -- see the focused validation for the prior-only baseline)
+    train loss (mean of last 10 iters) ON 1.330 +/- 0.000 (n=1) | OFF 1.521 +/- 0.000 (n=1)
+    VERDICT: SUPPORTED (indicative, n=1): episodic memory ON beats OFF on held-out paired-associate episodes; per-seed gains ['0.538']
+    (13.9s)
+--- E5 replay / retention
+    seed 0: task-A held-out acc before B 1.000 (1-gram optimum 0.505) | after B without replay 1.000 | after B with replay 1.000 | forgetting +0.000 | replay retention gain +0.000
+    forgetting (A acc before B minus after B, no replay): 0.000 +/- 0.000 (n=1)
+    replay retention gain (with replay minus without): 0.000 +/- 0.000 (n=1)
+    seeds where task A was learned and forgetting >= 0.05: 0/1
+    VERDICT: INCONCLUSIVE: no seed showed forgetting >= 0.05 without replay; replay cannot be assessed (this is NOT evidence against replay)
+    (30.6s)
+
+Some tests FAILED -- experiment results above are not trustworthy until they pass.
+
