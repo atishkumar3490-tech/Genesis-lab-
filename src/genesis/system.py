@@ -1,0 +1,146 @@
+"""Compositions of the GENESIS neural core and explicit memory state."""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from typing import Optional
+
+import torch
+from torch import nn
+
+from .memory import EpisodicRead, MemorySubsystem
+from .torch_core import CoreOutput, NIEConfig, NIECore
+
+
+@dataclass
+class SystemOutput:
+    logits: torch.Tensor
+    core: CoreOutput
+    features: torch.Tensor
+    memory_keys: torch.Tensor
+    memory_read: EpisodicRead
+
+
+class GenesisSystem(nn.Module):
+    """ALIF core with a classifier, fast weights, and target-valued episodic memory."""
+
+    def __init__(
+        self,
+        config: Optional[NIEConfig] = None,
+        num_classes: int = 2,
+        memory_capacity: int = 128,
+        seed: int = 0,
+    ):
+        super().__init__()
+        if num_classes < 2 or memory_capacity < 1:
+            raise ValueError("num_classes must be >= 2 and memory_capacity >= 1")
+        self.cfg = config or NIEConfig(seed=seed, homeostasis_enabled=False)
+        torch.manual_seed(seed)
+        self.core = NIECore(self.cfg)
+        self.classifier = nn.Linear(self.cfg.output_dim, num_classes)
+        self.classifier.to(dtype=self.core.input_weight.dtype)
+        self.register_buffer(
+            "fast_weights",
+            torch.zeros(
+                self.cfg.output_dim,
+                num_classes,
+                dtype=self.core.input_weight.dtype,
+            ),
+        )
+        self.memory = MemorySubsystem(
+            self.core.n_exc,
+            working_units=16,
+            episodic_capacity=memory_capacity,
+            value_dim=num_classes,
+        )
+        self.memory_state = self.memory.new_state(1, dtype=self.core.input_weight.dtype)
+        self.num_classes = num_classes
+
+    def forward(self, inputs: torch.Tensor) -> torch.Tensor:
+        core_output = self.core(inputs)
+        return self.classifier(core_output.readout[:, -1]) + (
+            core_output.readout[:, -1] @ self.fast_weights
+        )
+
+    def predict(
+        self,
+        inputs: torch.Tensor,
+        context: Optional[torch.Tensor] = None,
+        memory_weight: float = 1.0,
+        temperature: float = 1.0,
+        use_memory: bool = True,
+        state=None,
+    ) -> SystemOutput:
+        if (
+            not math.isfinite(memory_weight)
+            or not math.isfinite(temperature)
+            or not 0.0 <= memory_weight <= 1.0
+            or temperature <= 0
+        ):
+            raise ValueError("memory_weight must be in [0, 1] and temperature must be positive")
+        if self.memory_state.episodic.valid.shape[0] != inputs.shape[0]:
+            self.memory_state = self.memory.new_state(
+                inputs.shape[0], inputs.device, self.core.input_weight.dtype
+            )
+        core_output = self.core(inputs, state=state)
+        features = core_output.readout[:, -1]
+        logits = self.classifier(features) + features @ self.fast_weights
+        keys = core_output.spikes[:, :, :self.core.n_exc].mean(dim=1)
+        if context is not None and context.shape != (inputs.shape[0],):
+            raise ValueError("context must have shape (batch,)")
+        memory_read = self.memory.episodic_memory.read(
+            self.memory_state.episodic, keys, meta=context
+        )
+        if use_memory:
+            logits = logits + memory_weight * memory_read.retrieved
+        calibrated_logits = logits / temperature
+        if not torch.isfinite(calibrated_logits).all().item():
+            raise ValueError("system produced non-finite logits")
+        return SystemOutput(calibrated_logits, core_output, features, keys, memory_read)
+
+    @torch.no_grad()
+    def update_fast_plasticity(
+        self,
+        output: SystemOutput,
+        targets: torch.Tensor,
+        learning_rate: float,
+    ) -> None:
+        error = torch.nn.functional.one_hot(targets, self.num_classes).to(
+            output.logits.dtype
+        ) - torch.softmax(output.logits, dim=1)
+        self.fast_weights.add_(
+            learning_rate * output.features.transpose(0, 1) @ error
+        ).clamp_(-3.0, 3.0)
+
+    @torch.no_grad()
+    def store_memory(
+        self,
+        output: SystemOutput,
+        targets: torch.Tensor,
+        context: torch.Tensor,
+    ) -> None:
+        if targets.shape != (output.features.shape[0],):
+            raise ValueError("targets must have shape (batch,)")
+        if context.shape != targets.shape:
+            raise ValueError("context must have shape (batch,)")
+        working = output.core.spikes[:, :, :self.core.n_exc].mean(dim=1)
+        if self.memory_state.working.shape != (working.shape[0], self.memory.working_memory.n_units):
+            self.memory_state = self.memory.new_state(
+                working.shape[0], working.device, working.dtype
+            )
+        self.memory_state.working, _ = self.memory.working_memory.step(
+            working, self.memory_state.working
+        )
+        values = torch.nn.functional.one_hot(targets, self.num_classes).to(working.dtype)
+        self.memory_state.episodic = self.memory.episodic_memory.write(
+            self.memory_state.episodic,
+            output.memory_keys,
+            values,
+            meta=context,
+        )
+
+    def reset_state(self, keep_episodic: bool = True) -> None:
+        self.memory_state = self.memory.reset_state(
+            self.memory_state, keep_episodic=keep_episodic
+        )

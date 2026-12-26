@@ -17,6 +17,66 @@ def _require_finite(name: str, tensor: torch.Tensor) -> None:
         raise ValueError(f"{name} contains NaN or Inf")
 
 
+class SurpriseDetector:
+    """Track prediction loss and temporarily gate memory and plasticity after spikes."""
+
+    def __init__(
+        self,
+        ema_rate: float = 0.1,
+        spike_ratio: float = 1.5,
+        min_spike: float = 0.1,
+        duration: int = 5,
+        memory_weight: float = 0.2,
+        plasticity_boost: float = 3.0,
+    ):
+        if (
+            not all(math.isfinite(value) for value in (
+                ema_rate, spike_ratio, min_spike, memory_weight, plasticity_boost
+            ))
+            or not 0.0 < ema_rate <= 1.0
+            or spike_ratio <= 1.0
+            or min_spike < 0
+        ):
+            raise ValueError("invalid surprise detector thresholds")
+        if duration < 1 or not 0.0 <= memory_weight <= 1.0 or plasticity_boost < 1.0:
+            raise ValueError("invalid surprise detector gating settings")
+        self.ema_rate = ema_rate
+        self.spike_ratio = spike_ratio
+        self.min_spike = min_spike
+        self.duration = duration
+        self.damped_memory_weight = memory_weight
+        self.plasticity_boost = plasticity_boost
+        self.loss_ema: Optional[float] = None
+        self.remaining = 0
+
+    @property
+    def active(self) -> bool:
+        return self.remaining > 0
+
+    @property
+    def memory_weight(self) -> float:
+        return self.damped_memory_weight if self.active else 1.0
+
+    @property
+    def plasticity_scale(self) -> float:
+        return self.plasticity_boost if self.active else 1.0
+
+    def observe(self, loss: float | torch.Tensor) -> bool:
+        value = loss.detach().item() if isinstance(loss, torch.Tensor) else float(loss)
+        if not math.isfinite(value) or value < 0:
+            raise ValueError("prediction loss must be finite and non-negative")
+        spike = self.loss_ema is not None and (
+            value - self.loss_ema >= self.min_spike
+            and value >= self.loss_ema * self.spike_ratio
+        )
+        if self.loss_ema is None:
+            self.loss_ema = value
+        else:
+            self.loss_ema += self.ema_rate * (value - self.loss_ema)
+        self.remaining = self.duration if spike else max(0, self.remaining - 1)
+        return spike
+
+
 class GatedWorkingMemory(nn.Module):
     """Gated leaky memory updated from neural activity."""
 
@@ -158,16 +218,27 @@ class EpisodicMemory(nn.Module):
         new_meta = torch.where(selected, metadata.unsqueeze(1), store.meta)
         return EpisodicStore(keys, values, valid, age, new_meta, store.ptr + mask.to(torch.long))
 
-    def read(self, store: EpisodicStore, query: torch.Tensor) -> EpisodicRead:
+    def read(
+        self,
+        store: EpisodicStore,
+        query: torch.Tensor,
+        meta: Optional[torch.Tensor] = None,
+    ) -> EpisodicRead:
         batch_size = store.valid.shape[0]
         if query.shape != (batch_size, self.key_dim):
             raise ValueError("query shape does not match episodic-memory dimensions")
         _require_finite("episodic query", query)
+        eligible = store.valid
+        if meta is not None:
+            context = meta.to(device=store.meta.device, dtype=torch.long)
+            if context.shape != (batch_size,):
+                raise ValueError("meta must have shape (batch,)")
+            eligible = eligible & (store.meta == context.unsqueeze(1))
         normalized_query = F.normalize(query.detach(), dim=1, eps=1e-8)
         normalized_keys = F.normalize(store.keys, dim=2, eps=1e-8)
         scores = torch.einsum("bd,bmd->bm", normalized_query, normalized_keys)
-        any_valid = store.valid.any(dim=1)
-        top_scores, top_indices = scores.masked_fill(~store.valid, -1e4).topk(
+        any_valid = eligible.any(dim=1)
+        top_scores, top_indices = scores.masked_fill(~eligible, -1e4).topk(
             min(self.topk, self.capacity), dim=1
         )
         weights = (
@@ -207,10 +278,15 @@ class MemorySubsystem(nn.Module):
         working_units: int = 16,
         episodic_capacity: int = 64,
         gate_bias: float = -2.0,
+        value_dim: Optional[int] = None,
     ):
         super().__init__()
         self.working_memory = GatedWorkingMemory(feature_dim, working_units, gate_bias)
-        self.episodic_memory = EpisodicMemory(feature_dim, feature_dim, episodic_capacity)
+        self.episodic_memory = EpisodicMemory(
+            feature_dim,
+            feature_dim if value_dim is None else value_dim,
+            episodic_capacity,
+        )
 
     def new_state(self, batch_size: int, device=None, dtype=None) -> MemoryState:
         return MemoryState(
