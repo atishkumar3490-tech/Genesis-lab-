@@ -9,6 +9,7 @@ description = "Reproducible native neural research core"
 requires-python = ">=3.10"
 dependencies = [
     "numpy==2.2.6",
+    "matplotlib==3.11.2",
     "pytest==8.3.5",
     "torch==2.10.0",
 ]
