@@ -47,7 +47,7 @@ def run_baseline(seeds: list[int], steps: int) -> dict:
         values = torch.cat((
             output.spikes.reshape(-1),
             output.readout.reshape(-1),
-            *output.state.__dict__.values(),
+            *(tensor.reshape(-1) for tensor in output.state.__dict__.values()),
         ))
         nan_count = int(torch.isnan(values).sum().item())
         inf_count = int(torch.isinf(values).sum().item())
