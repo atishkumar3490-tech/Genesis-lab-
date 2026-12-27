@@ -22,13 +22,13 @@ jobs:
         run: pytest -v
       - name: Run baseline smoke test
         run: python experiments/run_baseline.py --seeds 0,1 --steps 50 --output-dir artifacts/ci_smoke
-      - name: Run minimal society benchmark
-        run: python experiments/exp_mini_society.py --seeds 0,1,2 --generations 3 --population-size 6 --steps-per-phase 40 --output-dir artifacts/exp_mini_society
-      - name: Add society summary to job report
-        run: cat artifacts/exp_mini_society/summary.md >> "$GITHUB_STEP_SUMMARY"
-      - name: Upload society artifacts
+      - name: Run civilization v2 rogue stress test
+        run: python experiments/exp_civilization_v2.py --seeds 0,1,2 --generations 3 --population-size 6 --steps-per-phase 60 --nursery-steps 40 --output-dir artifacts/exp_civilization_v2
+      - name: Add civilization v2 summary to job report
+        run: cat artifacts/exp_civilization_v2/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload civilization v2 artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: exp-mini-society
-          path: artifacts/exp_mini_society
+          name: exp-civilization-v2
+          path: artifacts/exp_civilization_v2
           if-no-files-found: error

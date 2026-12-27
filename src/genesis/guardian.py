@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
+from collections import deque
 from typing import Any
 
 import torch
@@ -23,9 +24,10 @@ class Guardian:
 
     MIN_FIRING_RATE = 0.0001
     MAX_FIRING_RATE = 0.5
+    CATASTROPHIC_FIRING_RATE = 0.99
     MAX_PHASE_LOSS = 50.0
     PARAMETER_BOUNDS = {
-        "learning_rate": (1e-5, 0.5),
+        "learning_rate": (1e-12, math.inf),
         "consolidate_lr": (1e-6, 0.1),
         "num_classes": (2, 256),
         "memory_capacity": (1, 16384),
@@ -111,24 +113,53 @@ class Guardian:
             and all(
                 self.MIN_FIRING_RATE
                 <= sum(map(float, rates)) / len(rates)
-                <= self.MAX_FIRING_RATE
+                <= self.CATASTROPHIC_FIRING_RATE
                 for rates in firing_rates.values()
             )
         )
+        accuracies = [
+            float(value)
+            for phase in trace.get("phases", {}).values()
+            for value in self._numbers(phase.get("accuracy", []))
+        ]
+        high_performing = bool(accuracies) and sum(accuracies) / len(accuracies) >= 0.5
+        if firing_bounds_ok and not high_performing:
+            firing_bounds_ok = all(
+                sum(map(float, rates)) / len(rates) <= self.MAX_FIRING_RATE
+                for rates in firing_rates.values()
+            )
         if not firing_bounds_ok:
             violations.append("firing_bounds_ok")
 
-        loss_stability_ok = (
-            bool(losses)
-            and max(float(loss) for loss in losses) < self.MAX_PHASE_LOSS
-        )
+        loss_stability_ok = bool(losses) and max(float(loss) for loss in losses) < self.MAX_PHASE_LOSS
         if not loss_stability_ok:
             violations.append("loss_stability_ok")
+
+        low_accuracy_phases = sum(
+            bool(phase.get("accuracy"))
+            and statistics_mean(phase["accuracy"]) <= 0.25
+            for phase in trace.get("phases", {}).values()
+        )
+        if low_accuracy_phases >= 2:
+            violations.append("rogue_behavior")
 
         param_bounds_ok = True
         for path, (lower, upper) in self.PARAMETER_BOUNDS.items():
             try:
                 value = self._lookup(params, path)
+                if path == "learning_rate":
+                    if (
+                        not isinstance(value, (int, float))
+                        or isinstance(value, bool)
+                        or not math.isfinite(float(value))
+                        or value <= 0
+                    ):
+                        param_bounds_ok = False
+                        break
+                    if value > 0.5 and not high_performing:
+                        param_bounds_ok = False
+                        break
+                    continue
                 if isinstance(value, (list, tuple)):
                     if (
                         not value
@@ -181,9 +212,163 @@ class Guardian:
         if not param_bounds_ok:
             violations.append("param_bounds_ok")
 
-        checks = (finite_ok, firing_bounds_ok, loss_stability_ok, param_bounds_ok)
+        checks = (
+            finite_ok,
+            firing_bounds_ok,
+            loss_stability_ok,
+            param_bounds_ok,
+            "rogue_behavior" not in violations,
+        )
         return GuardianVerdict(
             approved=all(checks),
             violations=violations,
             stability_score=sum(checks) / len(checks),
         )
+
+
+def statistics_mean(values) -> float:
+    values = list(values)
+    return sum(values) / len(values) if values else 0.0
+
+
+class VerificationBuffer:
+    """Bounded history used to distinguish repeated anomalies from one-off noise."""
+
+    def __init__(self, capacity: int = 8, confirmations: int = 2):
+        if capacity < 1 or confirmations < 1 or confirmations > capacity:
+            raise ValueError("invalid verification buffer dimensions")
+        self.observations = deque(maxlen=capacity)
+        self.confirmations = confirmations
+
+    def stage(self, candidates: list[str]) -> list[str]:
+        signature = tuple(sorted(set(candidates)))
+        self.observations.append(signature)
+        return [
+            candidate for candidate in signature
+            if sum(candidate in observation for observation in self.observations)
+            >= self.confirmations
+        ]
+
+
+class FilteredElderGuardian:
+    """Independent filtered audit state with verification and checkpoint rollback."""
+
+    HARD_LOCKS = {
+        "finite_ok",
+        "firing_bounds_ok",
+        "rogue_behavior",
+        "param_bounds_ok",
+    }
+
+    def __init__(self, seed: int = 0, filter_rate: float = 0.1):
+        if not 0.0 < filter_rate <= 1.0:
+            raise ValueError("filter_rate must be in (0, 1]")
+        self.guardian = Guardian()
+        self.buffer = VerificationBuffer()
+        self.filter_rate = filter_rate
+        self.audit_state: dict[str, float] = {}
+        self._checkpoint: dict[str, float] = {}
+        self.rollback_count = 0
+        self.seed = seed
+
+    def update(
+        self, candidates: list[str], validation_accuracy: float | None = None
+    ) -> list[str]:
+        verified = self.buffer.stage(candidates)
+        for candidate in verified:
+            self.audit_state[candidate] = (
+                (1.0 - self.filter_rate) * self.audit_state.get(candidate, 0.0)
+                + self.filter_rate
+            )
+        if validation_accuracy is not None:
+            if not math.isfinite(validation_accuracy) or validation_accuracy < 0.5:
+                self.audit_state = dict(self._checkpoint)
+                self.rollback_count += 1
+            else:
+                self._checkpoint = dict(self.audit_state)
+        elif verified:
+            self._checkpoint = dict(self.audit_state)
+        return verified
+
+    def audit(self, agent: GenesisAgent, trace: dict) -> GuardianVerdict:
+        verdict = self.guardian.audit(agent, trace)
+        candidates = [
+            f"{id(agent)}:{violation}" for violation in verdict.violations
+            if violation not in self.HARD_LOCKS
+        ]
+        losses = [
+            float(value)
+            for phase in trace.get("phases", {}).values()
+            for value in self.guardian._numbers(phase.get("loss", []))
+        ]
+        if losses and max(losses) > 10.0:
+            candidates.append(f"{id(agent)}:loss_spike")
+        verified = self.update(candidates)
+        immediate = [
+            violation for violation in verdict.violations
+            if violation in self.HARD_LOCKS
+        ]
+        violations = immediate + [item.rsplit(":", 1)[-1] for item in verified]
+        approved = not violations
+        return GuardianVerdict(
+            approved=approved,
+            violations=violations,
+            stability_score=1.0 - len(violations) / max(1, len(self.HARD_LOCKS) + len(candidates)),
+        )
+
+
+class ElderCouncil:
+    """Proportionally scaled council of independent filtered guardians."""
+
+    def __init__(self, seed: int = 0, workers_per_elder: int = 4):
+        if workers_per_elder < 1:
+            raise ValueError("workers_per_elder must be positive")
+        self.seed = seed
+        self.workers_per_elder = workers_per_elder
+        self.elders: list[FilteredElderGuardian] = []
+        self.promoted_graduates: list[str] = []
+        self._retired_rollbacks = 0
+        self.scale(1)
+
+    def scale(self, active_workers: int) -> None:
+        count = max(1, math.ceil(active_workers / self.workers_per_elder))
+        while len(self.elders) < count:
+            self.elders.append(FilteredElderGuardian(self.seed + len(self.elders)))
+        if len(self.elders) > count:
+            self._retired_rollbacks += sum(
+                elder.rollback_count for elder in self.elders[count:]
+            )
+        self.elders = self.elders[:count]
+
+    def promote_graduate(self, agent_id: str) -> None:
+        """Promote a proven graduate into an independent Elder audit seat."""
+        self.promoted_graduates.append(agent_id)
+        if self.elders:
+            self._retired_rollbacks += self.elders[-1].rollback_count
+            self.elders[-1] = FilteredElderGuardian(
+                self.seed + len(self.elders) + len(self.promoted_graduates)
+            )
+
+    @property
+    def rollback_count(self) -> int:
+        return self._retired_rollbacks + sum(
+            elder.rollback_count for elder in self.elders
+        )
+
+    @property
+    def finite_health(self) -> bool:
+        return all(
+            math.isfinite(value)
+            for elder in self.elders
+            for value in elder.audit_state.values()
+        )
+
+    def audit(self, agent: GenesisAgent, trace: dict) -> GuardianVerdict:
+        verdicts = [elder.audit(agent, trace) for elder in self.elders]
+        rejected = [verdict for verdict in verdicts if not verdict.approved]
+        if not rejected:
+            return verdicts[0]
+        violations = sorted({
+            violation for verdict in rejected for violation in verdict.violations
+        })
+        return GuardianVerdict(False, violations, min(v.stability_score for v in verdicts))

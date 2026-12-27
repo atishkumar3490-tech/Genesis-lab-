@@ -84,6 +84,31 @@ class GenesisAgent:
             "surprise_config": dict(self.surprise_config),
         }
 
+    def export_weights(self) -> dict[str, torch.Tensor]:
+        """Return an independent snapshot of all trainable spiking-system weights."""
+        return {
+            name: parameter.detach().clone()
+            for name, parameter in self.system.named_parameters()
+        }
+
+    def load_weights(self, weights: dict[str, torch.Tensor]) -> None:
+        """Load a compatible finite weight snapshot and reset transient state."""
+        parameters = dict(self.system.named_parameters())
+        if weights.keys() != parameters.keys():
+            raise ValueError("weight keys do not match this agent")
+        for name, parameter in parameters.items():
+            value = weights[name]
+            if not isinstance(value, torch.Tensor) or value.shape != parameter.shape:
+                raise ValueError(f"weight shape does not match for {name}")
+            if not torch.isfinite(value).all().item():
+                raise ValueError(f"weight {name} must be finite")
+        with torch.no_grad():
+            for name, parameter in parameters.items():
+                parameter.copy_(weights[name].to(
+                    device=parameter.device, dtype=parameter.dtype
+                ))
+        self.reset_state(keep_episodic=False)
+
     @classmethod
     def from_params(cls, params: dict, seed: int = 0) -> "GenesisAgent":
         options = dict(params)

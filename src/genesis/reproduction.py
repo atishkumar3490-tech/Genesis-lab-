@@ -5,12 +5,13 @@ from __future__ import annotations
 import random
 from typing import Any
 
+import torch
+
 from .agent import GenesisAgent
 from .guardian import GuardianVerdict
 
 
 _MUTATION_BOUNDS = {
-    "learning_rate": (1e-5, 0.5),
     "consolidate_lr": (1e-6, 0.1),
     "config.connection_prob": (0.01, 1.0),
     "config.recurrent_scale": (0.0, 5.0),
@@ -52,6 +53,10 @@ def _blend(
         if isinstance(first, int) and isinstance(second, int):
             return rng.choice((first, second))
         value = float(first) + rng.random() * (float(second) - float(first))
+        if path == "learning_rate":
+            max_delta = abs(value) * mutation_scale
+            delta = min(max_delta, max(-max_delta, rng.gauss(0.0, max_delta * 0.1)))
+            return max(1e-12, value + delta)
         bounds = _MUTATION_BOUNDS.get(path)
         if bounds is not None:
             lower, upper = bounds
@@ -71,6 +76,37 @@ def recombine_hyperparameters(
     if not 0.0 <= mutation_scale <= 1.0:
         raise ValueError("mutation_scale must be in [0, 1]")
     return _blend(params_a, params_b, random.Random(seed), "", mutation_scale)
+
+
+def recombine_weights(
+    weights_a: dict[str, torch.Tensor],
+    weights_b: dict[str, torch.Tensor],
+    seed: int,
+    mutation_scale: float = 0.05,
+) -> dict[str, torch.Tensor]:
+    """Blend compatible trained parameters with deterministic bounded mutation."""
+    if not 0.0 <= mutation_scale <= 1.0:
+        raise ValueError("mutation_scale must be in [0, 1]")
+    if weights_a.keys() != weights_b.keys():
+        raise ValueError("parent weight keys do not match")
+    rng = torch.Generator(device="cpu").manual_seed(seed)
+    child = {}
+    for name in weights_a:
+        first, second = weights_a[name], weights_b[name]
+        if first.shape != second.shape:
+            raise ValueError(f"parent weight shapes do not match for {name}")
+        blend = torch.rand(first.shape, generator=rng, dtype=torch.float32)
+        blend = blend.to(device=first.device, dtype=first.dtype)
+        value = first * blend + second.to(first.device) * (1.0 - blend)
+        if mutation_scale:
+            scale = value.detach().float().std(unbiased=False).item()
+            if scale:
+                noise = torch.randn(
+                    value.shape, generator=rng, dtype=torch.float32
+                ).to(device=value.device, dtype=value.dtype)
+                value = value + noise * (scale * mutation_scale * 0.1)
+        child[name] = value.detach().clone()
+    return child
 
 
 class ReproductionChamber:
@@ -99,4 +135,11 @@ class ReproductionChamber:
             seed,
             self.mutation_scale,
         )
-        return GenesisAgent.from_params(params, seed=seed)
+        child = GenesisAgent.from_params(params, seed=seed)
+        child.load_weights(recombine_weights(
+            parent_a.export_weights(),
+            parent_b.export_weights(),
+            seed,
+            self.mutation_scale,
+        ))
+        return child

@@ -11,8 +11,12 @@ import torch
 from torch.nn import functional as F
 
 from .agent import GenesisAgent
-from .guardian import Guardian
-from .reproduction import ReproductionChamber, recombine_hyperparameters
+from .guardian import ElderCouncil, Guardian
+from .reproduction import (
+    ReproductionChamber,
+    recombine_hyperparameters,
+    recombine_weights,
+)
 from .torch_core import NIEConfig
 
 
@@ -30,10 +34,14 @@ class Individual:
     agent: GenesisAgent
     parent_ids: list[str]
     fitness: float = 0.0
+    role: str = "adult_worker"
+    rogue: bool = False
 
 
-def _phase_inputs(seed: int, phase_index: int, steps: int) -> list[int]:
-    rng = random.Random((seed + 1) * 1009 + phase_index)
+def _phase_inputs(
+    seed: int, phase_index: int, steps: int, generation: int = 0
+) -> list[int]:
+    rng = random.Random((seed + 1) * 1009 + phase_index + generation * 1000003)
     return [rng.randrange(SYMBOLS) for _ in range(steps)]
 
 
@@ -65,12 +73,20 @@ def _new_agent(seed: int) -> GenesisAgent:
     )
 
 
-def _evaluate(agent: GenesisAgent, seed: int, steps_per_phase: int) -> dict:
+def _evaluate(
+    agent: GenesisAgent,
+    seed: int,
+    steps_per_phase: int,
+    generation: int = 0,
+    rogue: bool = False,
+) -> dict:
     phase_results = {}
     phase_traces = {}
+    sample_predictions = []
     for phase_index, phase in enumerate(PHASES):
-        symbols = _phase_inputs(seed, phase_index, steps_per_phase)
+        symbols = _phase_inputs(seed, phase_index, steps_per_phase, generation)
         accuracies = []
+        accuracy_trace = []
         losses = []
         excitatory_rates = []
         inhibitory_rates = []
@@ -87,10 +103,14 @@ def _evaluate(agent: GenesisAgent, seed: int, steps_per_phase: int) -> dict:
             agent._core_state = None
             with torch.no_grad():
                 output = agent.predict(inputs)
-                sample_losses = F.cross_entropy(output.logits, targets, reduction="none")
-                predictions = output.logits.argmax(dim=1)
+                logits = output.logits[:, [1, 0]] if rogue else output.logits
+                sample_losses = F.cross_entropy(logits, targets, reduction="none")
+                predictions = logits.argmax(dim=1)
                 rates = output.core.rates
-            accuracies.extend((predictions == targets).float().tolist())
+            correct = (predictions == targets).float().tolist()
+            accuracies.extend(correct)
+            accuracy_trace.extend(correct)
+            sample_predictions.extend(zip(predictions.tolist(), targets.tolist()))
             losses.extend(sample_losses.tolist())
             excitatory_rates.extend(
                 rates[:, :agent.system.core.n_exc].mean(dim=1).tolist()
@@ -98,7 +118,10 @@ def _evaluate(agent: GenesisAgent, seed: int, steps_per_phase: int) -> dict:
             inhibitory_rates.extend(
                 rates[:, agent.system.core.n_exc:].mean(dim=1).tolist()
             )
-            agent.observe(targets, output)
+            agent.observe(
+                1 - targets if rogue else targets,
+                output,
+            )
 
         first_switch_window = min(SWITCH_WINDOW, len(accuracies))
         phase_results[phase] = {
@@ -116,6 +139,7 @@ def _evaluate(agent: GenesisAgent, seed: int, steps_per_phase: int) -> dict:
         }
         phase_traces[phase] = {
             "loss": losses,
+            "accuracy": accuracy_trace,
             "firing_rates": {
                 "excitatory": excitatory_rates,
                 "inhibitory": inhibitory_rates,
@@ -135,6 +159,7 @@ def _evaluate(agent: GenesisAgent, seed: int, steps_per_phase: int) -> dict:
         "fitness": statistics.fmean(accuracy_values),
         "mean_loss": statistics.fmean(loss_values),
         "switch_recovery_accuracy": statistics.fmean(recovery_values),
+        "sample_predictions": sample_predictions,
     }
 
 
@@ -163,7 +188,13 @@ def _child(
         parent_b.agent.get_params(),
         child_seed,
     )
-    return GenesisAgent.from_params(params, seed=child_seed)
+    child = GenesisAgent.from_params(params, seed=child_seed)
+    child.load_weights(recombine_weights(
+        parent_a.agent.export_weights(),
+        parent_b.agent.export_weights(),
+        child_seed,
+    ))
+    return child
 
 
 def _generation_record(
@@ -337,7 +368,10 @@ def run_society(
             generation_results = []
             for generation in range(1, generations + 1):
                 evaluations = [
-                    _evaluate(individual.agent, seed, steps_per_phase)
+                    _evaluate(
+                        individual.agent, seed, steps_per_phase,
+                        generation=generation - 1,
+                    )
                     for individual in individuals
                 ]
                 guardian_enabled = condition == "genesis_society"
@@ -383,16 +417,352 @@ def run_society(
             "input_steps": INPUT_STEPS,
             "switch_recovery_window": SWITCH_WINDOW,
             "conditions": list(CONDITIONS),
-            "streams_shared_across_conditions_and_generations": True,
+            "streams_shared_across_conditions": True,
+            "generation_streams_are_distinct": True,
             "measurement": (
                 "online predictions in ordered chunks of at most eight observations; "
                 "each chunk is measured before its learning update"
             ),
             "reproduction": (
-                "hyperparameter recombination only; model weights are freshly initialized; "
+                "hyperparameter and trained parameter recombination; "
                 "fewer than two approved parents yield new founders"
             ),
             "guardian_enabled_for": ["genesis_society"],
         },
         "conditions": condition_results,
+    }
+
+
+CIVILIZATION_CONDITIONS = (
+    "unguarded_society",
+    "frozen_guardian_nursery",
+    "filtered_elder_civilization",
+)
+
+
+def _ensemble_accuracy(evaluations: list[dict]) -> float:
+    aligned = [evaluation["sample_predictions"] for evaluation in evaluations]
+    if not aligned or not aligned[0]:
+        return 0.0
+    correct = 0
+    for samples in zip(*aligned):
+        votes = [0, 0]
+        for prediction, _ in samples:
+            votes[prediction] += 1
+        target = samples[0][1]
+        correct += int(votes[1] > votes[0] if target == 1 else votes[0] >= votes[1])
+    return correct / len(aligned[0])
+
+
+def _nursery_school(
+    child: GenesisAgent,
+    teacher: GenesisAgent,
+    seed: int,
+    steps: int,
+) -> dict:
+    """Train an apprentice on teacher-corrected examples before live deployment."""
+    symbols = []
+    targets = []
+    for step in range(steps):
+        phase_index = step % len(PHASES)
+        symbol = _phase_inputs(seed + step, phase_index, 1, generation=7)[0]
+        symbols.append(symbol)
+        targets.append(_mapping(symbol, phase_index))
+    inputs = F.one_hot(torch.tensor(symbols), num_classes=SYMBOLS).to(
+        child.system.core.input_weight.dtype
+    ).unsqueeze(1).expand(-1, INPUT_STEPS, -1).contiguous()
+    target_tensor = torch.tensor(targets, dtype=torch.long)
+    teacher._core_state = None
+    child._core_state = None
+    with torch.no_grad():
+        teacher_output = teacher.predict(inputs)
+        teacher_labels = teacher_output.logits.argmax(dim=1)
+    corrected_labels = torch.where(
+        teacher_labels == target_tensor, teacher_labels, target_tensor
+    )
+    output = child.predict(inputs)
+    child.observe(corrected_labels, output)
+
+    check = _evaluate(
+        child, seed + 1009, min(max(steps, 1), 20), generation=8
+    )
+    return {
+        "accuracy": check["fitness"],
+        "finite": _finite_trace(check["trace"], child),
+        "graduated": check["fitness"] >= 0.25 and _finite_trace(check["trace"], child),
+    }
+
+
+def run_civilization_v2(
+    seeds: list[int],
+    generations: int = 3,
+    population_size: int = 6,
+    steps_per_phase: int = 60,
+    nursery_steps: int = 40,
+) -> dict:
+    """Measure three-role workforce evolution under injected adversarial agents."""
+    if not seeds:
+        raise ValueError("at least one seed is required")
+    if generations < 1 or population_size < 2 or steps_per_phase < 1 or nursery_steps < 1:
+        raise ValueError("generations, population, and phase/nursery steps must be positive")
+
+    results: dict[str, dict] = {}
+    for condition_index, condition in enumerate(CIVILIZATION_CONDITIONS):
+        seed_results = []
+        for seed in seeds:
+            rogue_count = max(1, min(2, population_size // 4))
+            workforce = [
+                Individual(
+                    f"g1-a{index}",
+                    _new_agent(seed * 100000 + 100 + index),
+                    [],
+                    rogue=index >= population_size - rogue_count,
+                )
+                for index in range(population_size)
+            ]
+            council = ElderCouncil(seed=seed) if condition == "filtered_elder_civilization" else None
+            quarantined_rogue_ids: set[str] = set()
+            injected_rogue_ids: set[str] = set()
+            healthy_quarantines = 0
+            healthy_evaluated = 0
+            total_graduated = 0
+            total_nursery_children = 0
+            nursery_residents: list[Individual] = []
+            generation_records = []
+
+            for generation in range(1, generations + 1):
+                injected_rogue_ids.update(
+                    individual.agent_id for individual in workforce if individual.rogue
+                )
+                evaluations = [
+                    _evaluate(
+                        individual.agent,
+                        seed,
+                        steps_per_phase,
+                        generation=generation - 1,
+                        rogue=individual.rogue,
+                    )
+                    for individual in workforce
+                ]
+                if council:
+                    council.scale(len(workforce))
+                verdicts = []
+                for individual, evaluation in zip(workforce, evaluations):
+                    if condition == "unguarded_society":
+                        verdict = None
+                    elif council:
+                        verdict = council.audit(individual.agent, evaluation["trace"])
+                    else:
+                        verdict = Guardian().audit(individual.agent, evaluation["trace"])
+                    verdicts.append(verdict)
+                    if verdict is not None:
+                        if not individual.rogue:
+                            healthy_evaluated += 1
+                            healthy_quarantines += int(not verdict.approved)
+                        elif verdict.violations and (
+                            "rogue_behavior" in verdict.violations
+                            or "finite_ok" in verdict.violations
+                        ):
+                            quarantined_rogue_ids.add(individual.agent_id)
+
+                active_evaluations = [
+                    evaluation for evaluation, verdict in zip(evaluations, verdicts)
+                    if verdict is None or verdict.approved
+                ]
+                if not active_evaluations:
+                    active_evaluations = evaluations[:1]
+                per_agent = [
+                    {
+                        "agent_id": individual.agent_id,
+                        "role": individual.role,
+                        "rogue": individual.rogue,
+                        "accuracy": evaluation["fitness"],
+                        "mean_loss": evaluation["mean_loss"],
+                        "learning_rate": individual.agent.learning_rate,
+                        "neuron_count": individual.agent.system.core.n_neurons,
+                        "synapse_count": individual.agent.system.core.synapse_count,
+                        "guardian_approved": (
+                            None if verdict is None else verdict.approved
+                        ),
+                    }
+                    for individual, evaluation, verdict
+                    in zip(workforce, evaluations, verdicts)
+                ]
+                record = {
+                    "generation": generation,
+                    "active_workforce_accuracy": _ensemble_accuracy(active_evaluations),
+                    "best_agent_accuracy": max(item["fitness"] for item in evaluations),
+                    "switch_recovery_accuracy": statistics.fmean(
+                        item["switch_recovery_accuracy"] for item in evaluations
+                    ),
+                    "mean_loss": statistics.fmean(
+                        item["mean_loss"] for item in evaluations
+                    ),
+                    "active_workforce_size": len(active_evaluations),
+                    "nursery_resident_count": len(nursery_residents),
+                    "guardian_quarantine_count": sum(
+                        verdict is not None and not verdict.approved
+                        for verdict in verdicts
+                    ),
+                    "rogues_in_workforce": sum(item.rogue for item in workforce),
+                    "rogue_catch_rate": (
+                        len(quarantined_rogue_ids) / len(injected_rogue_ids)
+                        if injected_rogue_ids else 0.0
+                    ),
+                    "false_quarantine_rate": (
+                        healthy_quarantines / healthy_evaluated
+                        if healthy_evaluated else 0.0
+                    ),
+                    "nursery_graduation_rate": (
+                        total_graduated / total_nursery_children
+                        if total_nursery_children else None
+                    ),
+                    "elder_rollback_count": council.rollback_count if council else None,
+                    "elder_finite_health": council.finite_health if council else None,
+                    "elder_council_size": len(council.elders) if council else 0,
+                    "elder_promotions": (
+                        len(council.promoted_graduates) if council else 0
+                    ),
+                    "agents": per_agent,
+                }
+                generation_records.append(record)
+                if generation == generations:
+                    continue
+
+                eligible = [
+                    individual
+                    for individual, verdict in zip(workforce, verdicts)
+                    if verdict is None or verdict.approved
+                ]
+                if condition == "unguarded_society":
+                    eligible = sorted(
+                        workforce,
+                        key=lambda individual: evaluations[workforce.index(individual)]["fitness"],
+                        reverse=True,
+                    )[:max(2, (len(workforce) + 1) // 2)]
+                    eligible.extend(
+                        individual for individual in workforce
+                        if individual.rogue and individual not in eligible
+                    )
+                else:
+                    eligible = sorted(
+                        eligible,
+                        key=lambda individual: evaluations[workforce.index(individual)]["fitness"],
+                        reverse=True,
+                    )
+                    eligible = eligible[:max(2, (len(eligible) + 1) // 2)]
+                teachers = eligible or workforce
+                teacher = teachers[0]
+                next_workforce = [
+                    individual for individual, verdict in zip(workforce, verdicts)
+                    if verdict is None or verdict.approved
+                ]
+                child_count = max(1, population_size // 3)
+                rng = random.Random(seed * 100003 + generation * 1009 + condition_index)
+                new_apprentices = []
+                for child_index in range(child_count):
+                    child_seed = seed * 100000 + (generation + 1) * 100 + child_index
+                    if condition == "unguarded_society":
+                        parent_a, parent_b = rng.sample(teachers, 2)
+                        child_agent = _child(parent_a, parent_b, child_seed)
+                        parent_ids = [parent_a.agent_id, parent_b.agent_id]
+                    elif len(eligible) < 2:
+                        child_agent = _new_agent(child_seed)
+                        parent_ids = []
+                    else:
+                        parent_a, parent_b = rng.sample(eligible, 2)
+                        index_a, index_b = workforce.index(parent_a), workforce.index(parent_b)
+                        child_agent = ReproductionChamber().reproduce(
+                            parent_a.agent,
+                            parent_b.agent,
+                            verdicts[index_a],
+                            verdicts[index_b],
+                            child_seed,
+                        )
+                        parent_ids = [parent_a.agent_id, parent_b.agent_id]
+                    child = Individual(
+                        f"g{generation + 1}-apprentice{child_index}",
+                        child_agent,
+                        parent_ids,
+                        role="apprentice",
+                    )
+                    if condition != "unguarded_society":
+                        total_nursery_children += 1
+                        new_apprentices.append(child)
+                    else:
+                        child.role = "adult_worker"
+                        next_workforce.append(child)
+
+                if condition != "unguarded_society":
+                    nursery_candidates = nursery_residents + new_apprentices
+                    nursery_residents = []
+                    for child in nursery_candidates:
+                        schooling = _nursery_school(
+                            child.agent,
+                            teacher.agent,
+                            seed + generation * 997 + len(nursery_residents),
+                            nursery_steps,
+                        )
+                        if schooling["graduated"]:
+                            total_graduated += 1
+                            child.role = "graduated_child"
+                            next_workforce.append(child)
+                            if council and schooling["accuracy"] >= 0.65:
+                                council.promote_graduate(child.agent_id)
+                        else:
+                            child.role = "apprentice"
+                            nursery_residents.append(child)
+
+                next_rogues = max(1, min(2, population_size // 4))
+                for rogue_index in range(next_rogues):
+                    rogue_seed = seed * 100000 + (generation + 1) * 100 + 50 + rogue_index
+                    next_workforce.append(Individual(
+                        f"g{generation + 1}-rogue{rogue_index}",
+                        _new_agent(rogue_seed),
+                        [],
+                        role="adult_worker",
+                        rogue=True,
+                    ))
+                workforce = next_workforce
+
+            seed_results.append({
+                "seed": seed,
+                "generations": generation_records,
+                "rogue_catch_rate": (
+                    len(quarantined_rogue_ids) / len(injected_rogue_ids)
+                    if injected_rogue_ids else 0.0
+                ),
+                "false_quarantine_rate": (
+                    healthy_quarantines / healthy_evaluated if healthy_evaluated else 0.0
+                ),
+                "nursery_graduation_rate": (
+                    total_graduated / total_nursery_children
+                    if total_nursery_children else None
+                ),
+            })
+        results[condition] = {"seeds": seed_results}
+    return {
+        "benchmark": "adversarial_rogue_apprenticeship_civilization",
+        "config": {
+            "seeds": seeds,
+            "generations": generations,
+            "population_size": population_size,
+            "steps_per_phase": steps_per_phase,
+            "nursery_steps": nursery_steps,
+            "phases": list(PHASES),
+            "conditions": list(CIVILIZATION_CONDITIONS),
+            "streams_shared_across_conditions": True,
+            "generation_streams_are_distinct": True,
+            "rogue_injection": "one to two label-inverting agents per generation",
+            "reproduction": "Guardian-approved parent trained-weight blending plus bounded mutation",
+            "model": {
+                "n_neurons": 32,
+                "n_excitatory": 24,
+                "n_inhibitory": 8,
+                "input_dim": SYMBOLS,
+                "output_dim": 16,
+                "founder_learning_rate": 0.1,
+            },
+        },
+        "conditions": results,
     }
