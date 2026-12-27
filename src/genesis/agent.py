@@ -180,7 +180,12 @@ class GenesisAgent:
             use_memory=self.memory_enabled,
             state=self._context_core_state,
         )
-        fast_route = 0.75 if self.surprise.active else 0.5
+        fast_route = torch.full(
+            (batch_size,),
+            0.75 if self.surprise.active else 0.5,
+            device=inputs.device,
+            dtype=inputs.dtype,
+        )
         if self.context_aware and context is not None:
             symbol_parity = inputs[:, -1].argmax(dim=1).remainder(2).float()
             fast_route = fast_route + 0.1 * (symbol_parity - 0.5)

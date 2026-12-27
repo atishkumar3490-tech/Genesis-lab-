@@ -62,10 +62,10 @@ def _trace(accuracy=0.8, firing_rate=0.04):
 def test_reproduction_inherits_trained_weights_deterministically():
     parent_a, parent_b = _agent(1), _agent(2)
     with torch.no_grad():
-        for parameter in parent_a.system.parameters():
-            parameter.fill_(0.15)
-        for parameter in parent_b.system.parameters():
-            parameter.fill_(0.75)
+        for parent, value in ((parent_a, 0.15), (parent_b, 0.75)):
+            for system in (parent.system, parent.context_system):
+                for parameter in system.parameters():
+                    parameter.fill_(value)
     approved = GuardianVerdict(True, [], 1.0)
     chamber = ReproductionChamber(mutation_scale=0)
     child_a = chamber.reproduce(parent_a, parent_b, approved, approved, seed=31)
