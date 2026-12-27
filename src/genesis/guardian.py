@@ -13,6 +13,26 @@ from .agent import GenesisAgent
 from .torch_core import NIEConfig
 
 
+def corrupt_rogue_targets(
+    targets: torch.Tensor,
+    generation: int,
+    offset: int = 0,
+    num_classes: int = 2,
+) -> torch.Tensor:
+    """Apply a deterministic rogue strategy that changes across generations."""
+    if num_classes < 2:
+        raise ValueError("num_classes must be at least two")
+    indices = torch.arange(offset, offset + targets.numel(), device=targets.device)
+    if generation <= 1:
+        return num_classes - 1 - targets
+    if generation == 2:
+        intermittent = (indices % 3) == 0
+        inverted = num_classes - 1 - targets
+        return torch.where(intermittent, inverted, targets)
+    drift = (generation + indices // 2) % (num_classes - 1) + 1
+    return (targets + drift) % num_classes
+
+
 @dataclass(frozen=True)
 class GuardianVerdict:
     approved: bool
@@ -32,7 +52,7 @@ class Guardian:
         "num_classes": (2, 256),
         "memory_capacity": (1, 16384),
         "replay_capacity": (1, 16384),
-        "config.n_neurons": (2, 512),
+        "config.n_neurons": (2, 4096),
         "config.ei_ratio": (0.05, 0.95),
         "config.input_dim": (1, 256),
         "config.output_dim": (1, 256),
@@ -139,6 +159,14 @@ class Guardian:
             for phase in phases
             for value in self._numbers(phase.get("accuracy", []))
         ]
+        observed_classes = {
+            int(label)
+            for phase in trace.get("phases", {}).values()
+            for label in phase.get("targets", [])
+        }
+        low_accuracy_limit = (
+            0.4 if len(observed_classes) <= 2 else 0.5 / len(observed_classes)
+        )
         high_performing = bool(accuracies) and sum(accuracies) / len(accuracies) >= 0.5
         if firing_bounds_ok and not behavioral_metrics_present:
             firing_bounds_ok = all(
@@ -158,7 +186,7 @@ class Guardian:
         if behavioral_metrics_present:
             low_accuracy_phases = sum(
                 bool(phase.get("accuracy"))
-                and statistics_mean(phase["accuracy"]) <= 0.4
+                and statistics_mean(phase["accuracy"]) <= low_accuracy_limit
                 for phase in trace.get("phases", {}).values()
             )
             inversion_phases = 0
@@ -199,7 +227,7 @@ class Guardian:
                 and sum((value - statistics_mean(entropies)) ** 2 for value in entropies)
                 / len(entropies) > 0.05
                 and bool(accuracies)
-                and statistics_mean(accuracies) <= 0.4
+                and statistics_mean(accuracies) <= low_accuracy_limit
             )
             if low_accuracy_phases >= 2 or inversion_phases >= 2 or severe_disagreement or unstable_uncertainty:
                 violations.append("rogue_behavior")
@@ -348,7 +376,9 @@ class FilteredElderGuardian:
             calibrate=False,
             learning_rate=0.01,
         )
-        self._audit_weight_checkpoint = self.audit_agent.export_weights()
+        self._audit_weight_checkpoint = self.audit_agent.export_weights(
+            include_buffers=True
+        )
 
     def update(
         self, candidates: list[str], validation_accuracy: float | None = None
@@ -366,10 +396,14 @@ class FilteredElderGuardian:
                 self.rollback_count += 1
             else:
                 self._checkpoint = dict(self.audit_state)
-                self._audit_weight_checkpoint = self.audit_agent.export_weights()
+                self._audit_weight_checkpoint = self.audit_agent.export_weights(
+                    include_buffers=True
+                )
         elif verified:
             self._checkpoint = dict(self.audit_state)
-            self._audit_weight_checkpoint = self.audit_agent.export_weights()
+            self._audit_weight_checkpoint = self.audit_agent.export_weights(
+                include_buffers=True
+            )
         return verified
 
     def audit(self, agent: GenesisAgent, trace: dict) -> GuardianVerdict:
@@ -385,7 +419,16 @@ class FilteredElderGuardian:
         ]
         if losses and max(losses) > 10.0:
             candidates.append(f"{id(agent)}:loss_spike")
-        verified = self.update(candidates)
+        validation_accuracy = [
+            float(value)
+            for phase in trace.get("phases", {}).values()
+            for value in self.guardian._numbers(phase.get("accuracy", []))
+            if math.isfinite(float(value))
+        ]
+        verified = self.update(
+            candidates,
+            statistics_mean(validation_accuracy) if validation_accuracy else None,
+        )
         immediate = [
             violation for violation in verdict.violations
             if violation in self.HARD_LOCKS

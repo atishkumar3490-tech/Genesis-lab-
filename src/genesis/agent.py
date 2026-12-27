@@ -31,11 +31,19 @@ class GenesisAgent:
         context_aware: bool = True,
         calibrate: bool = True,
         surprise_config: Optional[dict] = None,
+        device: str | torch.device = "cpu",
     ):
         if (not math.isfinite(learning_rate) or learning_rate <= 0
                 or not math.isfinite(consolidate_lr) or consolidate_lr <= 0):
             raise ValueError("learning rates must be finite and positive")
         self.seed = seed
+        if str(device) == "auto":
+            device = "cuda" if torch.cuda.is_available() else "cpu"
+        if str(device) not in ("cpu", "cuda"):
+            raise ValueError("device must be 'cpu', 'cuda', or 'auto'")
+        if str(device) == "cuda" and not torch.cuda.is_available():
+            raise ValueError("CUDA was requested but is not available")
+        self.device = torch.device(device)
         self.config = config or NIEConfig(
             n_neurons=32,
             ei_ratio=0.75,
@@ -69,6 +77,14 @@ class GenesisAgent:
             memory_capacity=memory_capacity,
             seed=seed + 1,
         )
+        self.system.to(self.device)
+        self.context_system.to(self.device)
+        self.system.memory_state = self.system.memory.new_state(
+            1, self.device, self.system.core.input_weight.dtype
+        )
+        self.context_system.memory_state = self.context_system.memory.new_state(
+            1, self.device, self.context_system.core.input_weight.dtype
+        )
         self.replay_buffer = ReplayBuffer(replay_capacity, seed=seed)
         self.surprise = SurpriseDetector(**self.surprise_config)
         self._core_state = None
@@ -84,6 +100,7 @@ class GenesisAgent:
         return {
             "config": asdict(self.config),
             "num_classes": self.num_classes,
+            "device": str(self.device),
             "memory_capacity": self.memory_capacity,
             "replay_capacity": self.replay_capacity,
             "learning_rate": self.learning_rate,
@@ -95,19 +112,24 @@ class GenesisAgent:
             "surprise_config": dict(self.surprise_config),
         }
 
-    def export_weights(self) -> dict[str, torch.Tensor]:
-        """Return independent snapshots of both spiking branches."""
+    def export_weights(
+        self, include_buffers: bool = False
+    ) -> dict[str, torch.Tensor]:
+        """Return independent parameter snapshots and optionally persistent buffers."""
         return {
             f"{branch}.{name}": parameter.detach().clone()
             for branch, system in (
                 ("fast", self.system),
                 ("context", self.context_system),
             )
-            for name, parameter in system.named_parameters()
+            for name, parameter in (
+                list(system.named_parameters())
+                + (list(system.named_buffers()) if include_buffers else [])
+            )
         }
 
     def load_weights(self, weights: dict[str, torch.Tensor]) -> None:
-        """Load a compatible finite weight snapshot and reset transient state."""
+        """Load compatible finite parameters and buffers, then reset transient state."""
         parameters = {
             f"{branch}.{name}": parameter
             for branch, system in (
@@ -116,16 +138,29 @@ class GenesisAgent:
             )
             for name, parameter in system.named_parameters()
         }
-        if weights.keys() != parameters.keys():
+        all_state = {
+            f"{branch}.{name}": buffer
+            for branch, system in (
+                ("fast", self.system),
+                ("context", self.context_system),
+            )
+            for name, buffer in system.named_buffers()
+        }
+        all_state.update(parameters)
+        if weights.keys() == parameters.keys():
+            targets = parameters
+        elif weights.keys() == all_state.keys():
+            targets = all_state
+        else:
             raise ValueError("weight keys do not match this agent")
-        for name, parameter in parameters.items():
+        for name, parameter in targets.items():
             value = weights[name]
             if not isinstance(value, torch.Tensor) or value.shape != parameter.shape:
                 raise ValueError(f"weight shape does not match for {name}")
             if not torch.isfinite(value).all().item():
                 raise ValueError(f"weight {name} must be finite")
         with torch.no_grad():
-            for name, parameter in parameters.items():
+            for name, parameter in targets.items():
                 parameter.copy_(weights[name].to(
                     device=parameter.device, dtype=parameter.dtype
                 ))
@@ -145,6 +180,7 @@ class GenesisAgent:
         return symbol * 2 + int(self.surprise.active)
 
     def predict(self, inputs: torch.Tensor) -> SystemOutput:
+        inputs = inputs.to(device=self.device)
         batch_size = inputs.shape[0]
         if (
             self._core_state is not None
