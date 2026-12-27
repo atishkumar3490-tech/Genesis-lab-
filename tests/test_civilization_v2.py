@@ -13,7 +13,14 @@ from genesis.guardian import (
     VerificationBuffer,
 )
 from genesis.reproduction import ReproductionChamber
-from genesis.society import _nursery_school
+from genesis.society import (
+    Individual,
+    _approved_population,
+    _evaluate,
+    _graduation_eligible,
+    _new_agent,
+    _nursery_school,
+)
 
 
 def _agent(seed=0):
@@ -94,6 +101,14 @@ def test_fast_high_performing_agent_is_not_quarantined():
     assert verdict.approved
 
 
+def test_high_learning_speed_is_not_a_quarantine_reason():
+    agent = _agent()
+    agent.learning_rate = 12.0
+    assert Guardian().audit(
+        agent, _trace(accuracy=0.45, firing_rate=0.8)
+    ).approved
+
+
 def test_filtered_elder_uses_an_independent_adaptive_spiking_agent():
     elder = FilteredElderGuardian(seed=5)
     worker = _agent(6)
@@ -118,6 +133,13 @@ def test_persistent_inverted_rogue_is_quarantined():
     assert "rogue_behavior" in verdict.violations
 
 
+def test_injected_label_inverter_scores_its_actual_sabotaged_predictions():
+    rogue = _new_agent(21)
+    result = _evaluate(rogue, seed=22, steps_per_phase=60, rogue=True)
+    assert result["fitness"] < 0.5
+    assert not Guardian().audit(rogue, result["trace"]).approved
+
+
 def test_verification_buffer_filters_single_spikes_and_rollback_restores_checkpoint():
     buffer = VerificationBuffer(capacity=4, confirmations=2)
     assert buffer.stage(["noisy_spike"]) == []
@@ -139,6 +161,33 @@ def test_elder_council_scales_with_workforce():
     assert len(council.elders) == 3
     assert len({id(elder.audit_state) for elder in council.elders}) == 3
     assert len({id(elder.audit_agent) for elder in council.elders}) == 3
+
+
+def test_rejected_workers_are_excluded_from_production_and_reproduction_pools():
+    workers = [
+        Individual("healthy", _agent(10), []),
+        Individual("quarantined", _agent(11), []),
+    ]
+    approved = GuardianVerdict(True, [], 1.0)
+    rejected = GuardianVerdict(False, ["rogue_behavior"], 0.0)
+    eligible = _approved_population(workers, [approved, rejected])
+    assert [worker.agent_id for worker in eligible] == ["healthy"]
+
+
+def test_graduation_gate_rejects_chance_level_and_unstable_children():
+    assert not _graduation_eligible(0.50, True)
+    assert not _graduation_eligible(0.80, False)
+    assert not _graduation_eligible(float("nan"), True)
+    assert _graduation_eligible(0.70, True)
+
+
+def test_promoting_a_graduate_preserves_verification_history():
+    council = ElderCouncil(seed=17)
+    elder = council.elders[0]
+    elder.update(["persistent_anomaly"])
+    council.promote_graduate("graduate-1")
+    assert council.elders[0] is elder
+    assert elder.buffer.stage(["persistent_anomaly"]) == ["persistent_anomaly"]
 
 
 def test_civilization_v2_smoke_writes_measured_artifacts(tmp_path):

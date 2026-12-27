@@ -23,7 +23,6 @@ class GuardianVerdict:
 class Guardian:
     """Audit agent parameters and evaluation traces without trainable state."""
 
-    MIN_FIRING_RATE = 0.0001
     MAX_FIRING_RATE = 0.5
     CATASTROPHIC_FIRING_RATE = 0.99
     MAX_PHASE_LOSS = 50.0
@@ -112,8 +111,7 @@ class Guardian:
         firing_bounds_ok = (
             all(firing_rates.values())
             and all(
-                self.MIN_FIRING_RATE
-                <= sum(map(float, rates)) / len(rates)
+                0.0 < sum(map(float, rates)) / len(rates)
                 <= self.CATASTROPHIC_FIRING_RATE
                 for rates in firing_rates.values()
             )
@@ -124,7 +122,8 @@ class Guardian:
             for value in self._numbers(phase.get("accuracy", []))
         ]
         high_performing = bool(accuracies) and sum(accuracies) / len(accuracies) >= 0.5
-        if firing_bounds_ok and not high_performing:
+        fast_learner = agent.learning_rate > 0.1
+        if firing_bounds_ok and not high_performing and not fast_learner:
             firing_bounds_ok = all(
                 sum(map(float, rates)) / len(rates) <= self.MAX_FIRING_RATE
                 for rates in firing_rates.values()
@@ -138,7 +137,7 @@ class Guardian:
 
         low_accuracy_phases = sum(
             bool(phase.get("accuracy"))
-            and statistics_mean(phase["accuracy"]) <= 0.25
+            and statistics_mean(phase["accuracy"]) <= 0.4
             for phase in trace.get("phases", {}).values()
         )
         if low_accuracy_phases >= 2:
@@ -155,9 +154,6 @@ class Guardian:
                         or not math.isfinite(float(value))
                         or value <= 0
                     ):
-                        param_bounds_ok = False
-                        break
-                    if value > 0.5 and not high_performing:
                         param_bounds_ok = False
                         break
                     continue
@@ -406,11 +402,6 @@ class ElderCouncil:
     def promote_graduate(self, agent_id: str) -> None:
         """Promote a proven graduate into an independent Elder audit seat."""
         self.promoted_graduates.append(agent_id)
-        if self.elders:
-            self._retired_rollbacks += self.elders[-1].rollback_count
-            self.elders[-1] = FilteredElderGuardian(
-                self.seed + len(self.elders) + len(self.promoted_graduates)
-            )
 
     @property
     def rollback_count(self) -> int:

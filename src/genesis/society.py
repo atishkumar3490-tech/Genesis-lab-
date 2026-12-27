@@ -79,6 +79,7 @@ def _evaluate(
     steps_per_phase: int,
     generation: int = 0,
     rogue: bool = False,
+    learn: bool = True,
 ) -> dict:
     phase_results = {}
     phase_traces = {}
@@ -103,9 +104,8 @@ def _evaluate(
             agent._core_state = None
             with torch.no_grad():
                 output = agent.predict(inputs)
-                logits = output.logits[:, [1, 0]] if rogue else output.logits
-                sample_losses = F.cross_entropy(logits, targets, reduction="none")
-                predictions = logits.argmax(dim=1)
+                sample_losses = F.cross_entropy(output.logits, targets, reduction="none")
+                predictions = output.logits.argmax(dim=1)
                 rates = output.core.rates
             correct = (predictions == targets).float().tolist()
             accuracies.extend(correct)
@@ -118,10 +118,8 @@ def _evaluate(
             inhibitory_rates.extend(
                 rates[:, agent.system.core.n_exc:].mean(dim=1).tolist()
             )
-            agent.observe(
-                1 - targets if rogue else targets,
-                output,
-            )
+            if learn:
+                agent.observe(1 - targets if rogue else targets, output)
 
         first_switch_window = min(SWITCH_WINDOW, len(accuracies))
         phase_results[phase] = {
@@ -454,6 +452,26 @@ def _ensemble_accuracy(evaluations: list[dict]) -> float:
     return correct / len(aligned[0])
 
 
+def _approved_population(
+    individuals: list[Individual], verdicts: list
+) -> list[Individual]:
+    return [
+        individual
+        for individual, verdict in zip(individuals, verdicts)
+        if verdict is None or verdict.approved
+    ]
+
+
+def _graduation_eligible(
+    accuracy: float, finite_health: bool, minimum_accuracy: float = 0.65
+) -> bool:
+    return (
+        math.isfinite(accuracy)
+        and finite_health
+        and accuracy >= minimum_accuracy
+    )
+
+
 def _nursery_school(
     child: GenesisAgent,
     teacher: GenesisAgent,
@@ -480,16 +498,24 @@ def _nursery_school(
     corrected_labels = torch.where(
         teacher_labels == target_tensor, teacher_labels, target_tensor
     )
-    output = child.predict(inputs)
-    child.observe(corrected_labels, output)
+    for _ in range(4):
+        child._core_state = None
+        output = child.predict(inputs)
+        child.observe(corrected_labels, output)
 
     check = _evaluate(
-        child, seed + 1009, min(max(steps, 1), 20), generation=8
+        child,
+        seed + 1009,
+        min(max(steps, 1), 40),
+        generation=8,
+        learn=False,
     )
     return {
         "accuracy": check["fitness"],
         "finite": _finite_trace(check["trace"], child),
-        "graduated": check["fitness"] >= 0.25 and _finite_trace(check["trace"], child),
+        "graduated": _graduation_eligible(
+            check["fitness"], _finite_trace(check["trace"], child)
+        ),
     }
 
 
@@ -544,8 +570,6 @@ def run_civilization_v2(
                     )
                     for individual in workforce
                 ]
-                if council:
-                    council.scale(len(workforce))
                 verdicts = []
                 for individual, evaluation in zip(workforce, evaluations):
                     if condition == "unguarded_society":
@@ -559,18 +583,18 @@ def run_civilization_v2(
                         if not individual.rogue:
                             healthy_evaluated += 1
                             healthy_quarantines += int(not verdict.approved)
-                        elif verdict.violations and (
-                            "rogue_behavior" in verdict.violations
-                            or "finite_ok" in verdict.violations
-                        ):
+                        if individual.rogue and not verdict.approved:
                             quarantined_rogue_ids.add(individual.agent_id)
 
+                active_individuals = _approved_population(workforce, verdicts)
+                active_ids = {individual.agent_id for individual in active_individuals}
                 active_evaluations = [
-                    evaluation for evaluation, verdict in zip(evaluations, verdicts)
-                    if verdict is None or verdict.approved
+                    evaluation
+                    for individual, evaluation in zip(workforce, evaluations)
+                    if individual.agent_id in active_ids
                 ]
-                if not active_evaluations:
-                    active_evaluations = evaluations[:1]
+                if council:
+                    council.scale(len(active_evaluations))
                 per_agent = [
                     {
                         "agent_id": individual.agent_id,
@@ -591,12 +615,25 @@ def run_civilization_v2(
                 record = {
                     "generation": generation,
                     "active_workforce_accuracy": _ensemble_accuracy(active_evaluations),
-                    "best_agent_accuracy": max(item["fitness"] for item in evaluations),
-                    "switch_recovery_accuracy": statistics.fmean(
-                        item["switch_recovery_accuracy"] for item in evaluations
+                    "best_agent_accuracy": max(
+                        (item["fitness"] for item in active_evaluations),
+                        default=0.0,
                     ),
-                    "mean_loss": statistics.fmean(
-                        item["mean_loss"] for item in evaluations
+                    "switch_recovery_accuracy": (
+                        statistics.fmean(
+                            item["switch_recovery_accuracy"]
+                            for item, individual in zip(evaluations, workforce)
+                            if individual.agent_id in active_ids
+                        )
+                        if active_ids else 0.0
+                    ),
+                    "mean_loss": (
+                        statistics.fmean(
+                            item["mean_loss"]
+                            for item, individual in zip(evaluations, workforce)
+                            if individual.agent_id in active_ids
+                        )
+                        if active_ids else 0.0
                     ),
                     "active_workforce_size": len(active_evaluations),
                     "nursery_resident_count": len(nursery_residents),
@@ -629,11 +666,7 @@ def run_civilization_v2(
                 if generation == generations:
                     continue
 
-                eligible = [
-                    individual
-                    for individual, verdict in zip(workforce, verdicts)
-                    if verdict is None or verdict.approved
-                ]
+                eligible = _approved_population(workforce, verdicts)
                 if condition == "unguarded_society":
                     eligible = sorted(
                         workforce,
@@ -651,12 +684,16 @@ def run_civilization_v2(
                         reverse=True,
                     )
                     eligible = eligible[:max(2, (len(eligible) + 1) // 2)]
-                teachers = eligible or workforce
-                teacher = teachers[0]
-                next_workforce = [
-                    individual for individual, verdict in zip(workforce, verdicts)
-                    if verdict is None or verdict.approved
-                ]
+                teacher = (
+                    eligible[0]
+                    if eligible
+                    else Individual(
+                        f"g{generation}-nursery-teacher",
+                        _new_agent(seed * 100000 + generation * 100 + 99),
+                        [],
+                    )
+                )
+                next_workforce = list(active_individuals)
                 child_count = max(1, population_size // 3)
                 rng = random.Random(seed * 100003 + generation * 1009 + condition_index)
                 new_apprentices = []
