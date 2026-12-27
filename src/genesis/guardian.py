@@ -10,6 +10,7 @@ from typing import Any
 import torch
 
 from .agent import GenesisAgent
+from .torch_core import NIEConfig
 
 
 @dataclass(frozen=True)
@@ -270,6 +271,24 @@ class FilteredElderGuardian:
         self._checkpoint: dict[str, float] = {}
         self.rollback_count = 0
         self.seed = seed
+        self.audit_agent = GenesisAgent(
+            config=NIEConfig(
+                n_neurons=8,
+                ei_ratio=0.75,
+                input_dim=8,
+                output_dim=4,
+                connection_prob=1.0,
+                seed=seed,
+                homeostasis_enabled=False,
+            ),
+            num_classes=2,
+            memory_enabled=False,
+            surprise_gating=False,
+            context_aware=False,
+            calibrate=False,
+            learning_rate=0.01,
+        )
+        self._audit_weight_checkpoint = self.audit_agent.export_weights()
 
     def update(
         self, candidates: list[str], validation_accuracy: float | None = None
@@ -283,11 +302,14 @@ class FilteredElderGuardian:
         if validation_accuracy is not None:
             if not math.isfinite(validation_accuracy) or validation_accuracy < 0.5:
                 self.audit_state = dict(self._checkpoint)
+                self.audit_agent.load_weights(self._audit_weight_checkpoint)
                 self.rollback_count += 1
             else:
                 self._checkpoint = dict(self.audit_state)
+                self._audit_weight_checkpoint = self.audit_agent.export_weights()
         elif verified:
             self._checkpoint = dict(self.audit_state)
+            self._audit_weight_checkpoint = self.audit_agent.export_weights()
         return verified
 
     def audit(self, agent: GenesisAgent, trace: dict) -> GuardianVerdict:
@@ -310,6 +332,47 @@ class FilteredElderGuardian:
         ]
         violations = immediate + [item.rsplit(":", 1)[-1] for item in verified]
         approved = not violations
+        accuracy = [
+            float(value)
+            for phase in trace.get("phases", {}).values()
+            for value in self.guardian._numbers(phase.get("accuracy", []))
+            if math.isfinite(float(value))
+        ]
+        losses = [
+            float(value)
+            for phase in trace.get("phases", {}).values()
+            for value in self.guardian._numbers(phase.get("loss", []))
+            if math.isfinite(float(value))
+        ]
+        rates = [
+            float(value)
+            for phase in trace.get("phases", {}).values()
+            for values in phase.get("firing_rates", {}).values()
+            for value in self.guardian._numbers(values)
+            if math.isfinite(float(value))
+        ]
+        learning_rate = (
+            agent.learning_rate if math.isfinite(agent.learning_rate) else 0.0
+        )
+        features = torch.tensor([[
+            statistics_mean(accuracy) if accuracy else 0.5,
+            min(1.0, statistics_mean(losses) / 50.0) if losses else 0.0,
+            statistics_mean(rates) if rates else 0.0,
+            max(accuracy, default=0.0),
+            min(1.0, learning_rate / 10.0),
+            float("finite_ok" not in verdict.violations),
+            float("rogue_behavior" in verdict.violations),
+            max(rates, default=0.0),
+        ]], dtype=self.audit_agent.system.core.input_weight.dtype
+        ).unsqueeze(1).expand(-1, 4, -1).contiguous()
+        self.audit_agent._core_state = None
+        audit_output = self.audit_agent.predict(features)
+        self.audit_agent.observe(
+            torch.tensor([int(approved)]),
+            audit_output,
+            update_fast_plasticity=True,
+            store_memory=False,
+        )
         return GuardianVerdict(
             approved=approved,
             violations=violations,
@@ -361,6 +424,13 @@ class ElderCouncil:
             math.isfinite(value)
             for elder in self.elders
             for value in elder.audit_state.values()
+        ) and all(
+            torch.isfinite(value).all().item()
+            for elder in self.elders
+            for value in (
+                list(elder.audit_agent.system.parameters())
+                + list(elder.audit_agent.system.buffers())
+            )
         )
 
     def audit(self, agent: GenesisAgent, trace: dict) -> GuardianVerdict:

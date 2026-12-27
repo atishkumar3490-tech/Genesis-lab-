@@ -94,6 +94,22 @@ def test_fast_high_performing_agent_is_not_quarantined():
     assert verdict.approved
 
 
+def test_filtered_elder_uses_an_independent_adaptive_spiking_agent():
+    elder = FilteredElderGuardian(seed=5)
+    worker = _agent(6)
+    with torch.no_grad():
+        elder.audit_agent.system.core.readout.bias.fill_(1.0)
+    before = elder.audit_agent.system.fast_weights.detach().clone()
+    assert elder.audit(worker, _trace()).approved
+    assert not torch.equal(before, elder.audit_agent.system.fast_weights)
+    assert all(
+        worker_parameter.data_ptr() != elder_parameter.data_ptr()
+        for worker_parameter, elder_parameter in zip(
+            worker.system.parameters(), elder.audit_agent.system.parameters()
+        )
+    )
+
+
 def test_persistent_inverted_rogue_is_quarantined():
     agent = _agent()
     trace = _trace(accuracy=0.0)
@@ -122,6 +138,7 @@ def test_elder_council_scales_with_workforce():
     council.scale(9)
     assert len(council.elders) == 3
     assert len({id(elder.audit_state) for elder in council.elders}) == 3
+    assert len({id(elder.audit_agent) for elder in council.elders}) == 3
 
 
 def test_civilization_v2_smoke_writes_measured_artifacts(tmp_path):
