@@ -16,6 +16,7 @@ from genesis.reproduction import ReproductionChamber
 from genesis.society import (
     Individual,
     _approved_population,
+    _ensemble_accuracy,
     _evaluate,
     _graduation_eligible,
     _new_agent,
@@ -87,8 +88,11 @@ def test_nursery_schooling_changes_apprentice_weights_and_checks_readiness():
     with torch.no_grad():
         child.system.core.readout.bias.fill_(1.0)
     before = child.system.fast_weights.detach().clone()
+    context_before = child.context_system.fast_weights.detach().clone()
+    assert any(key.startswith("context.") for key in child.export_weights())
     readiness = _nursery_school(child, teacher, seed=19, steps=20)
     assert not torch.equal(before, child.system.fast_weights)
+    assert not torch.equal(context_before, child.context_system.fast_weights)
     assert math.isfinite(readiness["accuracy"])
     assert readiness["finite"]
     assert isinstance(readiness["graduated"], bool)
@@ -128,6 +132,19 @@ def test_filtered_elder_uses_an_independent_adaptive_spiking_agent():
 def test_persistent_inverted_rogue_is_quarantined():
     agent = _agent()
     trace = _trace(accuracy=0.0)
+    verdict = Guardian().audit(agent, trace)
+    assert not verdict.approved
+    assert "rogue_behavior" in verdict.violations
+
+
+def test_guardian_detects_peer_consensus_disagreement_and_entropy_instability():
+    agent = _agent()
+    trace = _trace(accuracy=0.45)
+    for phase in trace["phases"].values():
+        phase["predictions"] = [0] * 20
+        phase["targets"] = [0, 1] * 10
+        phase["reference_predictions"] = [1] * 20
+        phase["probabilities"] = [[0.99, 0.01], [0.01, 0.99]] * 10
     verdict = Guardian().audit(agent, trace)
     assert not verdict.approved
     assert "rogue_behavior" in verdict.violations
@@ -177,8 +194,29 @@ def test_rejected_workers_are_excluded_from_production_and_reproduction_pools():
 def test_graduation_gate_rejects_chance_level_and_unstable_children():
     assert not _graduation_eligible(0.50, True)
     assert not _graduation_eligible(0.80, False)
+    assert not _graduation_eligible(0.80, True, guardian_approved=False)
     assert not _graduation_eligible(float("nan"), True)
     assert _graduation_eligible(0.70, True)
+
+
+def test_nursery_grades_junior_and_honors_apprentices():
+    from genesis.society import _grade_apprentice
+
+    assert _grade_apprentice(0.69, True, True) == "FAIL"
+    assert _grade_apprentice(0.75, True, True) == "PASS_JUNIOR"
+    assert _grade_apprentice(0.95, True, True) == "HONORS_ELITE"
+    assert _grade_apprentice(0.95, True, False) == "FAIL"
+
+
+def test_weighted_workforce_vote_uses_grade_weights_and_label_independent_ties():
+    evaluations = [
+        {"sample_predictions": [(1, 1)], "voting_weight": 1.0},
+        {"sample_predictions": [(0, 1)], "voting_weight": 0.5},
+    ]
+    assert _ensemble_accuracy(evaluations) == 1.0
+    evaluations[0]["voting_weight"] = 0.5
+    evaluations[1]["voting_weight"] = 1.0
+    assert _ensemble_accuracy(evaluations) == 0.0
 
 
 def test_promoting_a_graduate_preserves_verification_history():
@@ -207,5 +245,9 @@ def test_civilization_v2_smoke_writes_measured_artifacts(tmp_path):
     ]
     for condition in results["conditions"].values():
         assert len(condition["seeds"][0]["generations"]) == 2
+        assert set(condition["seeds"][0]["nursery_grade_counts"]) == {
+            "FAIL", "PASS_JUNIOR", "HONORS_ELITE",
+        }
     assert (tmp_path / "summary.md").is_file()
+    assert "PASS_JUNIOR" in (tmp_path / "summary.md").read_text(encoding="utf-8")
     assert (tmp_path / "civilization_v2.png").stat().st_size > 0

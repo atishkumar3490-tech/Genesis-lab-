@@ -61,10 +61,21 @@ class GenesisAgent:
             memory_capacity=memory_capacity,
             seed=seed,
         )
+        context_config = NIEConfig(**asdict(self.config))
+        context_config.seed = seed + 1
+        self.context_system = GenesisSystem(
+            context_config,
+            num_classes=num_classes,
+            memory_capacity=memory_capacity,
+            seed=seed + 1,
+        )
         self.replay_buffer = ReplayBuffer(replay_capacity, seed=seed)
         self.surprise = SurpriseDetector(**self.surprise_config)
         self._core_state = None
+        self._context_core_state = None
         self._last_output: Optional[SystemOutput] = None
+        self._branch_outputs: Optional[tuple[SystemOutput, SystemOutput]] = None
+        self._route_weights: Optional[torch.Tensor] = None
         self._last_inputs: Optional[torch.Tensor] = None
         self._consolidator: Optional[Consolidator] = None
 
@@ -85,15 +96,26 @@ class GenesisAgent:
         }
 
     def export_weights(self) -> dict[str, torch.Tensor]:
-        """Return an independent snapshot of all trainable spiking-system weights."""
+        """Return independent snapshots of both spiking branches."""
         return {
-            name: parameter.detach().clone()
-            for name, parameter in self.system.named_parameters()
+            f"{branch}.{name}": parameter.detach().clone()
+            for branch, system in (
+                ("fast", self.system),
+                ("context", self.context_system),
+            )
+            for name, parameter in system.named_parameters()
         }
 
     def load_weights(self, weights: dict[str, torch.Tensor]) -> None:
         """Load a compatible finite weight snapshot and reset transient state."""
-        parameters = dict(self.system.named_parameters())
+        parameters = {
+            f"{branch}.{name}": parameter
+            for branch, system in (
+                ("fast", self.system),
+                ("context", self.context_system),
+            )
+            for name, parameter in system.named_parameters()
+        }
         if weights.keys() != parameters.keys():
             raise ValueError("weight keys do not match this agent")
         for name, parameter in parameters.items():
@@ -129,22 +151,55 @@ class GenesisAgent:
             and self._core_state.voltage.shape[0] != batch_size
         ) or self.system.memory_state.episodic.valid.shape[0] != batch_size:
             self._core_state = None
+            self._context_core_state = None
             self.system.memory_state = self.system.memory.new_state(
                 batch_size, inputs.device, self.system.core.input_weight.dtype
+            )
+            self.context_system.memory_state = self.context_system.memory.new_state(
+                batch_size, inputs.device,
+                self.context_system.core.input_weight.dtype,
             )
         memory_weight = self.surprise.memory_weight if self.surprise_gating else 1.0
         temperature = 1.0
         if self.calibrate and self.surprise.active:
             temperature = 1.5
-        output = self.system.predict(
+        context = self._context(inputs)
+        fast_output = self.system.predict(
             inputs,
-            context=self._context(inputs),
+            context=context,
+            memory_weight=memory_weight,
+            temperature=temperature,
+            use_memory=False,
+            state=self._core_state,
+        )
+        context_output = self.context_system.predict(
+            inputs,
+            context=context,
             memory_weight=memory_weight,
             temperature=temperature,
             use_memory=self.memory_enabled,
-            state=self._core_state,
+            state=self._context_core_state,
         )
-        self._core_state = output.core.state.detach()
+        fast_route = 0.75 if self.surprise.active else 0.5
+        if self.context_aware and context is not None:
+            symbol_parity = inputs[:, -1].argmax(dim=1).remainder(2).float()
+            fast_route = fast_route + 0.1 * (symbol_parity - 0.5)
+        fast_route = fast_route.clamp(0.25, 0.9).unsqueeze(1)
+        logits = (
+            fast_route * fast_output.logits
+            + (1.0 - fast_route) * context_output.logits
+        )
+        output = SystemOutput(
+            logits=logits,
+            core=fast_output.core,
+            features=fast_output.features,
+            memory_keys=fast_output.memory_keys,
+            memory_read=context_output.memory_read,
+        )
+        self._core_state = fast_output.core.state.detach()
+        self._context_core_state = context_output.core.state.detach()
+        self._branch_outputs = (fast_output, context_output)
+        self._route_weights = fast_route.detach()
         self._last_output = output
         self._last_inputs = inputs.detach()
         return output
@@ -168,16 +223,38 @@ class GenesisAgent:
         self.surprise.observe(loss)
         if update_fast_plasticity:
             scale = self.surprise.plasticity_scale if self.surprise_gating else 1.0
-            self.system.update_fast_plasticity(
-                output, targets, self.learning_rate * scale
-            )
+            fast_output, context_output = self._branch_outputs or (output, output)
+            route = self._route_weights
+            if route is None:
+                self.system.update_fast_plasticity(
+                    fast_output, targets, self.learning_rate * scale
+                )
+                self.context_system.update_fast_plasticity(
+                    context_output, targets, self.learning_rate * scale
+                )
+            else:
+                self.system.update_fast_plasticity(
+                    fast_output, targets, self.learning_rate * scale * route.mean().item()
+                )
+                self.context_system.update_fast_plasticity(
+                    context_output,
+                    targets,
+                    self.learning_rate * scale * (1.0 - route.mean().item()),
+                )
         if store_memory and self.memory_enabled:
             context = self._context(self._last_inputs)
             if context is None:
                 context = torch.full(
                     (targets.shape[0],), -1, dtype=torch.long, device=targets.device
                 )
-            self.system.store_memory(output, targets, context)
+            context_output = (
+                self._branch_outputs[1] if self._branch_outputs else output
+            )
+            fast_output = (
+                self._branch_outputs[0] if self._branch_outputs else output
+            )
+            self.system.store_memory(fast_output, targets, context)
+            self.context_system.store_memory(context_output, targets, context)
         self.replay_buffer.record(self._last_inputs, targets)
         return loss.detach().item()
 
@@ -202,7 +279,11 @@ class GenesisAgent:
 
     def reset_state(self, keep_episodic: bool = True) -> None:
         self._core_state = None
+        self._context_core_state = None
         self._last_output = None
+        self._branch_outputs = None
+        self._route_weights = None
         self._last_inputs = None
         self.system.reset_state(keep_episodic=keep_episodic)
+        self.context_system.reset_state(keep_episodic=keep_episodic)
         self.surprise = SurpriseDetector(**self.surprise_config)

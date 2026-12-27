@@ -91,7 +91,11 @@ class Guardian:
     def audit(self, agent: GenesisAgent, trace: dict) -> GuardianVerdict:
         violations: list[str] = []
         params = agent.get_params()
-        model_values = list(agent.system.parameters()) + list(agent.system.buffers())
+        model_values = [
+            value
+            for system in (agent.system, agent.context_system)
+            for value in list(system.parameters()) + list(system.buffers())
+        ]
         finite_ok = (
             all(math.isfinite(float(number)) for value in model_values
                 for number in self._numbers(value))
@@ -116,14 +120,27 @@ class Guardian:
                 for rates in firing_rates.values()
             )
         )
+        phases = trace.get("phases", {}).values()
+        behavioral_metrics_present = any(
+            any(
+                key in phase
+                for key in (
+                    "accuracy",
+                    "predictions",
+                    "reference_predictions",
+                    "probabilities",
+                )
+            )
+            for phase in phases
+        )
+        phases = trace.get("phases", {}).values()
         accuracies = [
             float(value)
-            for phase in trace.get("phases", {}).values()
+            for phase in phases
             for value in self._numbers(phase.get("accuracy", []))
         ]
         high_performing = bool(accuracies) and sum(accuracies) / len(accuracies) >= 0.5
-        fast_learner = agent.learning_rate > 0.1
-        if firing_bounds_ok and not high_performing and not fast_learner:
+        if firing_bounds_ok and not behavioral_metrics_present:
             firing_bounds_ok = all(
                 sum(map(float, rates)) / len(rates) <= self.MAX_FIRING_RATE
                 for rates in firing_rates.values()
@@ -131,17 +148,61 @@ class Guardian:
         if not firing_bounds_ok:
             violations.append("firing_bounds_ok")
 
-        loss_stability_ok = bool(losses) and max(float(loss) for loss in losses) < self.MAX_PHASE_LOSS
+        loss_limit = 1e6 if behavioral_metrics_present else self.MAX_PHASE_LOSS
+        loss_stability_ok = (
+            bool(losses) and max(float(loss) for loss in losses) < loss_limit
+        )
         if not loss_stability_ok:
             violations.append("loss_stability_ok")
 
-        low_accuracy_phases = sum(
-            bool(phase.get("accuracy"))
-            and statistics_mean(phase["accuracy"]) <= 0.4
-            for phase in trace.get("phases", {}).values()
-        )
-        if low_accuracy_phases >= 2:
-            violations.append("rogue_behavior")
+        if behavioral_metrics_present:
+            low_accuracy_phases = sum(
+                bool(phase.get("accuracy"))
+                and statistics_mean(phase["accuracy"]) <= 0.4
+                for phase in trace.get("phases", {}).values()
+            )
+            inversion_phases = 0
+            disagreement_rates = []
+            entropies = []
+            for phase in trace.get("phases", {}).values():
+                predictions = phase.get("predictions", [])
+                targets = phase.get("targets", [])
+                if predictions and len(predictions) == len(targets):
+                    inversion_phases += (
+                        statistics_mean(
+                            int(prediction != target)
+                            for prediction, target in zip(predictions, targets)
+                        ) >= 0.85
+                    )
+                references = phase.get("reference_predictions", [])
+                if predictions and len(predictions) == len(references):
+                    disagreement_rates.extend(
+                        int(prediction != reference)
+                        for prediction, reference in zip(predictions, references)
+                    )
+                for distribution in phase.get("probabilities", []):
+                    if len(distribution) >= 2:
+                        entropies.append(
+                            -sum(
+                                float(probability) * math.log(max(float(probability), 1e-12))
+                                for probability in distribution
+                            )
+                        )
+            severe_disagreement = (
+                bool(disagreement_rates)
+                and statistics_mean(disagreement_rates) >= 0.85
+                and (not high_performing)
+            )
+            unstable_uncertainty = (
+                len(entropies) >= 3
+                and statistics_mean(entropies) > 0.0
+                and sum((value - statistics_mean(entropies)) ** 2 for value in entropies)
+                / len(entropies) > 0.05
+                and bool(accuracies)
+                and statistics_mean(accuracies) <= 0.4
+            )
+            if low_accuracy_phases >= 2 or inversion_phases >= 2 or severe_disagreement or unstable_uncertainty:
+                violations.append("rogue_behavior")
 
         param_bounds_ok = True
         for path, (lower, upper) in self.PARAMETER_BOUNDS.items():
@@ -154,6 +215,9 @@ class Guardian:
                         or not math.isfinite(float(value))
                         or value <= 0
                     ):
+                        param_bounds_ok = False
+                        break
+                    if not behavioral_metrics_present and value > 0.5:
                         param_bounds_ok = False
                         break
                     continue

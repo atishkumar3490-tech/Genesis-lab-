@@ -36,6 +36,8 @@ class Individual:
     fitness: float = 0.0
     role: str = "adult_worker"
     rogue: bool = False
+    grade: str | None = None
+    voting_weight: float = 1.0
 
 
 def _phase_inputs(
@@ -88,6 +90,9 @@ def _evaluate(
         symbols = _phase_inputs(seed, phase_index, steps_per_phase, generation)
         accuracies = []
         accuracy_trace = []
+        phase_predictions = []
+        phase_targets = []
+        phase_probabilities = []
         losses = []
         excitatory_rates = []
         inhibitory_rates = []
@@ -106,11 +111,15 @@ def _evaluate(
                 output = agent.predict(inputs)
                 sample_losses = F.cross_entropy(output.logits, targets, reduction="none")
                 predictions = output.logits.argmax(dim=1)
+                probabilities = torch.softmax(output.logits, dim=1)
                 rates = output.core.rates
             correct = (predictions == targets).float().tolist()
             accuracies.extend(correct)
             accuracy_trace.extend(correct)
             sample_predictions.extend(zip(predictions.tolist(), targets.tolist()))
+            phase_predictions.extend(predictions.tolist())
+            phase_targets.extend(targets.tolist())
+            phase_probabilities.extend(probabilities.tolist())
             losses.extend(sample_losses.tolist())
             excitatory_rates.extend(
                 rates[:, :agent.system.core.n_exc].mean(dim=1).tolist()
@@ -138,6 +147,9 @@ def _evaluate(
         phase_traces[phase] = {
             "loss": losses,
             "accuracy": accuracy_trace,
+            "predictions": phase_predictions,
+            "targets": phase_targets,
+            "probabilities": phase_probabilities,
             "firing_rates": {
                 "excitatory": excitatory_rates,
                 "inhibitory": inhibitory_rates,
@@ -162,7 +174,11 @@ def _evaluate(
 
 
 def _finite_trace(trace: dict, agent: GenesisAgent) -> bool:
-    values = list(agent.system.parameters()) + list(agent.system.buffers())
+    values = [
+        value
+        for system in (agent.system, agent.context_system)
+        for value in list(system.parameters()) + list(system.buffers())
+    ]
     if any(not torch.isfinite(value).all().item() for value in values):
         return False
     return all(
@@ -445,10 +461,12 @@ def _ensemble_accuracy(evaluations: list[dict]) -> float:
     correct = 0
     for samples in zip(*aligned):
         votes = [0, 0]
-        for prediction, _ in samples:
-            votes[prediction] += 1
+        for evaluation, sample in zip(evaluations, samples):
+            prediction, _ = sample
+            votes[prediction] += evaluation.get("voting_weight", 1.0)
         target = samples[0][1]
-        correct += int(votes[1] > votes[0] if target == 1 else votes[0] >= votes[1])
+        predicted = int(votes[1] > votes[0])
+        correct += int(predicted == target)
     return correct / len(aligned[0])
 
 
@@ -462,12 +480,54 @@ def _approved_population(
     ]
 
 
+def _add_reference_predictions(evaluations: list[dict]) -> None:
+    if len(evaluations) < 2:
+        return
+    phase_names = evaluations[0]["trace"]["phases"]
+    for evaluation in evaluations:
+        for phase in phase_names:
+            own_predictions = evaluation["trace"]["phases"][phase]["predictions"]
+            others = [
+                candidate["trace"]["phases"][phase]["predictions"]
+                for candidate in evaluations
+                if candidate is not evaluation
+            ]
+            reference = []
+            for sample_predictions in zip(*others):
+                counts = [sample_predictions.count(label) for label in (0, 1)]
+                reference.append(int(counts[1] > counts[0]))
+            evaluation["trace"]["phases"][phase]["reference_predictions"] = reference
+            evaluation["trace"]["phases"][phase]["disagreement_rate"] = (
+                statistics.fmean(
+                    prediction != target
+                    for prediction, target in zip(own_predictions, reference)
+                )
+                if reference else 0.0
+            )
+
+
+def _grade_apprentice(
+    accuracy: float,
+    finite_health: bool,
+    guardian_approved: bool,
+) -> str:
+    if not _graduation_eligible(accuracy, finite_health, guardian_approved):
+        return "FAIL"
+    if accuracy < 0.9:
+        return "PASS_JUNIOR"
+    return "HONORS_ELITE"
+
+
 def _graduation_eligible(
-    accuracy: float, finite_health: bool, minimum_accuracy: float = 0.65
+    accuracy: float,
+    finite_health: bool,
+    guardian_approved: bool = True,
+    minimum_accuracy: float = 0.70,
 ) -> bool:
     return (
         math.isfinite(accuracy)
         and finite_health
+        and guardian_approved
         and accuracy >= minimum_accuracy
     )
 
@@ -501,7 +561,14 @@ def _nursery_school(
     for _ in range(4):
         child._core_state = None
         output = child.predict(inputs)
+        mistakes = output.logits.argmax(dim=1) != corrected_labels
+        if not mistakes.any():
+            break
         child.observe(corrected_labels, output)
+        for _ in range(2):
+            child._core_state = None
+            remedial = child.predict(inputs[mistakes])
+            child.observe(corrected_labels[mistakes], remedial)
 
     check = _evaluate(
         child,
@@ -510,12 +577,15 @@ def _nursery_school(
         generation=8,
         learn=False,
     )
+    finite = _finite_trace(check["trace"], child)
+    guardian_approved = Guardian().audit(child, check["trace"]).approved
+    grade = _grade_apprentice(check["fitness"], finite, guardian_approved)
     return {
         "accuracy": check["fitness"],
-        "finite": _finite_trace(check["trace"], child),
-        "graduated": _graduation_eligible(
-            check["fitness"], _finite_trace(check["trace"], child)
-        ),
+        "finite": finite,
+        "guardian_approved": guardian_approved,
+        "grade": grade,
+        "graduated": grade != "FAIL",
     }
 
 
@@ -551,8 +621,11 @@ def run_civilization_v2(
             injected_rogue_ids: set[str] = set()
             healthy_quarantines = 0
             healthy_evaluated = 0
-            total_graduated = 0
-            total_nursery_children = 0
+            nursery_grade_counts = {
+                "FAIL": 0,
+                "PASS_JUNIOR": 0,
+                "HONORS_ELITE": 0,
+            }
             nursery_residents: list[Individual] = []
             generation_records = []
 
@@ -570,6 +643,9 @@ def run_civilization_v2(
                     )
                     for individual in workforce
                 ]
+                _add_reference_predictions(evaluations)
+                for evaluation, individual in zip(evaluations, workforce):
+                    evaluation["voting_weight"] = individual.voting_weight
                 verdicts = []
                 for individual, evaluation in zip(workforce, evaluations):
                     if condition == "unguarded_society":
@@ -599,6 +675,7 @@ def run_civilization_v2(
                     {
                         "agent_id": individual.agent_id,
                         "role": individual.role,
+                        "grade": individual.grade,
                         "rogue": individual.rogue,
                         "accuracy": evaluation["fitness"],
                         "mean_loss": evaluation["mean_loss"],
@@ -607,6 +684,9 @@ def run_civilization_v2(
                         "synapse_count": individual.agent.system.core.synapse_count,
                         "guardian_approved": (
                             None if verdict is None else verdict.approved
+                        ),
+                        "guardian_violations": (
+                            None if verdict is None else verdict.violations
                         ),
                     }
                     for individual, evaluation, verdict
@@ -651,9 +731,13 @@ def run_civilization_v2(
                         if healthy_evaluated else 0.0
                     ),
                     "nursery_graduation_rate": (
-                        total_graduated / total_nursery_children
-                        if total_nursery_children else None
+                        (
+                            nursery_grade_counts["PASS_JUNIOR"]
+                            + nursery_grade_counts["HONORS_ELITE"]
+                        ) / sum(nursery_grade_counts.values())
+                        if sum(nursery_grade_counts.values()) else None
                     ),
+                    "nursery_grade_counts": dict(nursery_grade_counts),
                     "elder_rollback_count": council.rollback_count if council else None,
                     "elder_finite_health": council.finite_health if council else None,
                     "elder_council_size": len(council.elders) if council else 0,
@@ -693,6 +777,7 @@ def run_civilization_v2(
                         [],
                     )
                 )
+                teachers = eligible or workforce
                 next_workforce = list(active_individuals)
                 child_count = max(1, population_size // 3)
                 rng = random.Random(seed * 100003 + generation * 1009 + condition_index)
@@ -724,7 +809,6 @@ def run_civilization_v2(
                         role="apprentice",
                     )
                     if condition != "unguarded_society":
-                        total_nursery_children += 1
                         new_apprentices.append(child)
                     else:
                         child.role = "adult_worker"
@@ -736,17 +820,26 @@ def run_civilization_v2(
                     for child in nursery_candidates:
                         schooling = _nursery_school(
                             child.agent,
-                            teacher.agent,
+                            council.elders[0].audit_agent if council else teacher.agent,
                             seed + generation * 997 + len(nursery_residents),
                             nursery_steps,
                         )
                         if schooling["graduated"]:
-                            total_graduated += 1
-                            child.role = "graduated_child"
+                            child.grade = schooling["grade"]
+                            child.voting_weight = (
+                                1.0 if child.grade == "HONORS_ELITE" else 0.5
+                            )
+                            nursery_grade_counts[child.grade] += 1
+                            child.role = (
+                                "elder_candidate"
+                                if child.grade == "HONORS_ELITE"
+                                else "graduated_child"
+                            )
                             next_workforce.append(child)
-                            if council and schooling["accuracy"] >= 0.65:
+                            if council and child.grade == "HONORS_ELITE":
                                 council.promote_graduate(child.agent_id)
                         else:
+                            nursery_grade_counts["FAIL"] += 1
                             child.role = "apprentice"
                             nursery_residents.append(child)
 
@@ -761,6 +854,16 @@ def run_civilization_v2(
                         rogue=True,
                     ))
                 workforce = next_workforce
+                record["nursery_resident_count"] = len(nursery_residents)
+                record["nursery_grade_counts"] = dict(nursery_grade_counts)
+                exam_count = sum(nursery_grade_counts.values())
+                record["nursery_graduation_rate"] = (
+                    (
+                        nursery_grade_counts["PASS_JUNIOR"]
+                        + nursery_grade_counts["HONORS_ELITE"]
+                    ) / exam_count
+                    if exam_count else None
+                )
 
             seed_results.append({
                 "seed": seed,
@@ -773,9 +876,14 @@ def run_civilization_v2(
                     healthy_quarantines / healthy_evaluated if healthy_evaluated else 0.0
                 ),
                 "nursery_graduation_rate": (
-                    total_graduated / total_nursery_children
-                    if total_nursery_children else None
+                    (
+                        nursery_grade_counts["PASS_JUNIOR"]
+                        + nursery_grade_counts["HONORS_ELITE"]
+                    ) / sum(nursery_grade_counts.values())
+                    if sum(nursery_grade_counts.values()) else None
                 ),
+                "nursery_grade_counts": nursery_grade_counts,
+                "nursery_exam_count": sum(nursery_grade_counts.values()),
             })
         results[condition] = {"seeds": seed_results}
     return {

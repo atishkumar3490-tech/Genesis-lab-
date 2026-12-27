@@ -134,7 +134,34 @@ def _summary(results: dict, path: Path) -> None:
         "Accuracy/loss are online measurements recorded before each chunk's learning update. "
         "Rogue catch is quarantined injected rogues divided by injected rogues; false "
         "quarantine is quarantined healthy agents divided by audited healthy agents.",
+        "",
+        "## Nursery mastery exam outcomes",
+        "",
+        "Counts include each completed mastery exam, including retries by retained apprentices. "
+        "FAIL remains in the Nursery; PASS_JUNIOR receives half voting weight; HONORS_ELITE "
+        "receives full voting weight and may be promoted to the Elder Council.",
+        "",
+        "| Condition | Exams | FAIL (count, rate) | PASS_JUNIOR (count, rate) | "
+        "HONORS_ELITE (count, rate) |",
+        "|---|---:|---:|---:|---:|",
     ])
+    for condition in CIVILIZATION_CONDITIONS:
+        trials = results["conditions"][condition]["seeds"]
+        counts = {
+            grade: sum(
+                trial["nursery_grade_counts"][grade] for trial in trials
+            )
+            for grade in ("FAIL", "PASS_JUNIOR", "HONORS_ELITE")
+        }
+        total = sum(counts.values())
+        format_grade = lambda grade: (
+            f"{counts[grade]} ({counts[grade] / total:.1%})"
+            if total else "0 (n/a)"
+        )
+        lines.append(
+            f"| `{condition}` | {total} | {format_grade('FAIL')} | "
+            f"{format_grade('PASS_JUNIOR')} | {format_grade('HONORS_ELITE')} |"
+        )
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
