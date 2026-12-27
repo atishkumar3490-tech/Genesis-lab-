@@ -1,5 +1,8 @@
 """GENESIS native neural research core."""
 
+from .agent import GenesisAgent
+from .memory import SurpriseDetector
+from .system import GenesisSystem, SystemOutput
 from .torch_core import (
     CoreOutput,
     ModelState,
@@ -11,9 +14,13 @@ from .torch_core import (
 
 __all__ = [
     "CoreOutput",
+    "GenesisAgent",
+    "GenesisSystem",
     "ModelState",
     "NIEConfig",
     "NIEConfigError",
     "NIECore",
     "NumericalInstabilityError",
+    "SurpriseDetector",
+    "SystemOutput",
 ]

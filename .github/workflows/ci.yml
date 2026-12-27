@@ -22,13 +22,13 @@ jobs:
         run: pytest -v
       - name: Run baseline smoke test
         run: python experiments/run_baseline.py --seeds 0,1 --steps 50 --output-dir artifacts/ci_smoke
-      - name: Run live rule-switch benchmark
-        run: python experiments/exp_rule_switch.py --seeds 0,1,2 --steps-per-phase 60 --output-dir artifacts/exp_rule_switch
+      - name: Run five-phase rule-switch benchmark
+        run: python experiments/exp_rule_switch_v2.py --seeds 0,1,2 --steps-per-phase 80 --output-dir artifacts/exp_rule_switch_v2
       - name: Add benchmark summary to job report
-        run: cat artifacts/exp_rule_switch/summary.md >> "$GITHUB_STEP_SUMMARY"
+        run: cat artifacts/exp_rule_switch_v2/summary.md >> "$GITHUB_STEP_SUMMARY"
       - name: Upload benchmark artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: exp-rule-switch
-          path: artifacts/exp_rule_switch
+          name: exp-rule-switch-v2
+          path: artifacts/exp_rule_switch_v2
           if-no-files-found: error
