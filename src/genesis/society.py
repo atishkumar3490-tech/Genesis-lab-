@@ -550,13 +550,13 @@ def _nursery_school(
     teacher: GenesisAgent,
     seed: int,
     steps: int,
-    max_rounds: int = 6,
+    max_nursery_rounds: int = 6,
 ) -> dict:
     """Train an apprentice on teacher-corrected examples before live deployment."""
-    if steps < 1 or max_rounds < 1:
-        raise ValueError("steps and max_rounds must be positive")
+    if steps < 1 or max_nursery_rounds < 1:
+        raise ValueError("steps and max_nursery_rounds must be positive")
     check = None
-    for round_index in range(1, max_rounds + 1):
+    for round_index in range(1, max_nursery_rounds + 1):
         symbols = []
         targets = []
         for step in range(steps):

@@ -105,7 +105,9 @@ def test_nursery_stops_at_mastery_and_fails_after_round_limit(monkeypatch):
         lambda self, agent, trace: GuardianVerdict(True, [], 1.0),
     )
     child, teacher = _agent(1), _agent(2)
-    graduated = _nursery_school(child, teacher, seed=3, steps=1, max_rounds=4)
+    graduated = _nursery_school(
+        child, teacher, seed=3, steps=1, max_nursery_rounds=4
+    )
     assert graduated["grade"] == "PASS_JUNIOR"
     assert graduated["rounds"] == 2
 
@@ -128,7 +130,7 @@ def test_nursery_stops_at_mastery_and_fails_after_round_limit(monkeypatch):
         },
     )
     failed = _nursery_school(
-        child, teacher, seed=4, steps=1, max_rounds=3
+        child, teacher, seed=4, steps=1, max_nursery_rounds=3
     )
     assert failed["grade"] == "FAIL"
     assert failed["rounds"] == 3
