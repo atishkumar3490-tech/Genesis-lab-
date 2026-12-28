@@ -116,6 +116,8 @@ class GenesisAgent:
         self._last_inputs: Optional[torch.Tensor] = None
         self._consolidator: Optional[Consolidator] = None
         self._eligibility_traces = None
+        self._working_traces = None
+        self._fast_traces = None
         self.astrocyte = AstrocyteGate()
 
     def get_params(self) -> dict:
@@ -212,6 +214,8 @@ class GenesisAgent:
             self._core_state = None
             self._context_core_state = None
             self._eligibility_traces = None
+            self._working_traces = None
+            self._fast_traces = None
             self.system.memory_state = self.system.memory.new_state(
                 batch_size, inputs.device, self.system.core.input_weight.dtype
             )
@@ -226,6 +230,8 @@ class GenesisAgent:
         context = self._context(inputs)
         if self._core_state is None or self._context_core_state is None:
             self._eligibility_traces = None
+            self._working_traces = None
+            self._fast_traces = None
         with torch.set_grad_enabled(
             torch.is_grad_enabled() and self.num_classes <= 2
         ):
@@ -237,6 +243,10 @@ class GenesisAgent:
                 use_memory=False,
                 state=self._core_state,
                 track_eligibility=self.num_classes > 2,
+                working_trace=(
+                    self._working_traces[0] if self._working_traces else None
+                ),
+                fast_trace=self._fast_traces[0] if self._fast_traces else None,
             )
             context_output = self.context_system.predict(
                 inputs,
@@ -246,6 +256,10 @@ class GenesisAgent:
                 use_memory=self.memory_enabled,
                 state=self._context_core_state,
                 track_eligibility=self.num_classes > 2,
+                working_trace=(
+                    self._working_traces[1] if self._working_traces else None
+                ),
+                fast_trace=self._fast_traces[1] if self._fast_traces else None,
             )
         if self.num_classes > 2:
             if self._eligibility_traces is not None:
@@ -264,13 +278,6 @@ class GenesisAgent:
                         core_output.eligibility_recurrent = (
                             decay * previous[1] + core_output.eligibility_recurrent
                         )
-                        if (
-                            core_output.readout_eligibility is not None
-                            and previous[2] is not None
-                        ):
-                            core_output.readout_eligibility = (
-                                decay * previous[2] + core_output.readout_eligibility
-                            )
             self._eligibility_traces = tuple(
                 (
                     core_output.eligibility_input,
@@ -278,6 +285,14 @@ class GenesisAgent:
                     core_output.readout_eligibility,
                     core_output.working_readout_eligibility,
                 )
+                for core_output in (fast_output.core, context_output.core)
+            )
+            self._working_traces = tuple(
+                core_output.working_trace
+                for core_output in (fast_output.core, context_output.core)
+            )
+            self._fast_traces = tuple(
+                core_output.fast_trace
                 for core_output in (fast_output.core, context_output.core)
             )
         fast_route = torch.full(
@@ -403,6 +418,8 @@ class GenesisAgent:
         self._route_weights = None
         self._last_inputs = None
         self._eligibility_traces = None
+        self._working_traces = None
+        self._fast_traces = None
         self.system.reset_state(keep_episodic=keep_episodic)
         self.context_system.reset_state(keep_episodic=keep_episodic)
         self.surprise = SurpriseDetector(**self.surprise_config)

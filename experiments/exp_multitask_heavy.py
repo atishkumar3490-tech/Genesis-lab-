@@ -72,6 +72,7 @@ def _new_agent(seed: int, hidden_size: int, device: torch.device) -> GenesisAgen
         input_dim=8,
         output_dim=16,
         connection_prob=0.2,
+        input_gain=18.0,
         readout_tau=20.0,
         seed=seed,
         homeostasis_enabled=False,

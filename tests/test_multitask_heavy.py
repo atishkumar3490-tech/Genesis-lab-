@@ -13,7 +13,7 @@ from genesis.guardian import (
 )
 from genesis.society import _nursery_school
 from genesis.tasks_multitask import MultiTaskSequenceEnvironment
-from genesis.torch_core import NIEConfig
+from genesis.torch_core import ModelState, NIEConfig
 
 
 def _agent(seed=0, num_classes=2, device="cpu"):
@@ -47,9 +47,9 @@ def test_multitask_environment_is_seeded_and_has_four_classes_and_delay():
     assert torch.equal(pattern.inputs, pattern_clone.inputs)
     assert torch.equal(recall.targets, recall_clone.targets)
     assert pattern.inputs.shape == (32, 4, 8)
-    assert recall.inputs.shape == (32, 6, 8)
-    assert torch.all(recall.inputs[:, 1:, 4:].sum(dim=2) <= 0.151)
-    assert torch.count_nonzero(recall.inputs[:, -1, :4]) == 0
+    assert recall.inputs.shape == (32, 7, 8)
+    assert torch.all(recall.inputs[:, 1:-1, 4:].sum(dim=2) <= 0.151)
+    assert torch.count_nonzero(recall.inputs[:, -1]) == 0
     assert torch.equal(recall.inputs[:, 0, :4].argmax(dim=1), recall.targets)
     assert set(pattern.targets.tolist()) == {0, 1, 2, 3}
     shifted = MultiTaskSequenceEnvironment(12).generate_pattern_batch(
@@ -66,6 +66,10 @@ def test_agent_forward_and_update_support_four_classes_and_auto_device():
     assert output.logits.device == agent.device
     assert not output.logits.requires_grad
     assert agent.system.core.slow_mask.any()
+    assert isinstance(agent._core_state, ModelState)
+    assert set(vars(agent._core_state)) == {
+        "voltage", "adaptation", "refractory", "spikes"
+    }
     assert output.core.eligibility_input.shape == (
         4, agent.system.core.n_neurons, 8
     )
@@ -73,7 +77,7 @@ def test_agent_forward_and_update_support_four_classes_and_auto_device():
         4, agent.system.core.n_neurons, agent.system.core.n_neurons
     )
     assert output.core.working_readout_eligibility.shape == (
-        4, agent.system.core.n_slow
+        4, agent.system.core.n_exc
     )
     assert agent.observe(batch.targets, output) >= 0.0
     assert agent.get_params()["device"] == str(agent.device)
@@ -102,18 +106,25 @@ def test_online_eligibility_persists_across_delay_chunks_and_resets_at_boundary(
         4, delay_steps=4
     )
     agent.reset_state(keep_episodic=False)
+    with torch.no_grad():
+        for system in (agent.system, agent.context_system):
+            system.core.input_bias[:system.core.n_exc].fill_(80.0)
     agent.predict(batch.inputs[:, :2])
     first_trace = agent._eligibility_traces[0][0].clone()
-    first_working_trace = agent._core_state.working_trace.clone()
+    first_working_trace = agent._working_traces[0].clone()
+    assert set(vars(agent._core_state)) == {
+        "voltage", "adaptation", "refractory", "spikes"
+    }
     agent.predict(batch.inputs[:, 2:])
     assert agent._core_state is not None
     assert not torch.equal(agent._eligibility_traces[0][0], first_trace)
+    assert not torch.equal(agent._fast_traces[0], torch.zeros_like(agent._fast_traces[0]))
     assert not torch.equal(
-        agent._core_state.working_trace, first_working_trace
+        agent._working_traces[0], first_working_trace
     )
     assert torch.equal(
         agent._eligibility_traces[0][3],
-        agent._core_state.working_trace,
+        agent._working_traces[0],
     )
     agent.reset_state(keep_episodic=False)
     assert agent._core_state is None
@@ -135,6 +146,7 @@ def test_128_neuron_agent_reaches_unseen_multitask_mastery():
         input_dim=8,
         output_dim=16,
         connection_prob=0.2,
+        input_gain=18.0,
         readout_tau=20.0,
         seed=2026,
         homeostasis_enabled=False,

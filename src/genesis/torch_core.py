@@ -33,10 +33,12 @@ class NIEConfig:
     tau_adapt_e: tuple[float, float] = (50.0, 400.0)
     tau_adapt_i: tuple[float, float] = (20.0, 150.0)
     slow_fraction: float = 0.35
-    tau_mem_slow: tuple[float, float] = (80.0, 240.0)
+    tau_mem_slow: tuple[float, float] = (15.0, 24.0)
     tau_adapt_slow: tuple[float, float] = (800.0, 2400.0)
     beta_adapt_slow: float = 1.0
     eprop_decay: float = 0.9
+    readout_fast_decay: float = 0.45
+    readout_slow_decay: float = 0.94
     refractory_steps: int = 0
     surrogate_gamma: float = 5.0
     detach_reset: bool = True
@@ -91,6 +93,10 @@ class NIEConfig:
             raise NIEConfigError("invalid slow-timescale ALIF settings")
         if not 0.0 <= self.eprop_decay < 1.0:
             raise NIEConfigError("eprop_decay must be in [0, 1)")
+        if not 0.0 <= self.readout_fast_decay < 1.0:
+            raise NIEConfigError("readout_fast_decay must be in [0, 1)")
+        if not 0.0 <= self.readout_slow_decay < 1.0:
+            raise NIEConfigError("readout_slow_decay must be in [0, 1)")
         if self.refractory_steps < 0 or self.surrogate_gamma <= 0:
             raise NIEConfigError("refractory_steps must be non-negative and surrogate_gamma positive")
         if self.v_clamp <= self.v_threshold or self.explode_limit <= self.v_clamp:
@@ -208,7 +214,6 @@ class ModelState:
     adaptation: torch.Tensor
     refractory: torch.Tensor
     spikes: torch.Tensor
-    working_trace: Optional[torch.Tensor] = None
 
     def detach(self) -> "ModelState":
         return ModelState(
@@ -216,7 +221,6 @@ class ModelState:
             self.adaptation.detach(),
             self.refractory.detach(),
             self.spikes.detach(),
-            self.working_trace.detach() if self.working_trace is not None else None,
         )
 
 
@@ -231,6 +235,8 @@ class CoreOutput:
     eligibility_recurrent: Optional[torch.Tensor] = None
     readout_eligibility: Optional[torch.Tensor] = None
     working_readout_eligibility: Optional[torch.Tensor] = None
+    working_trace: Optional[torch.Tensor] = None
+    fast_trace: Optional[torch.Tensor] = None
 
 
 class NIECore(nn.Module):
@@ -307,17 +313,10 @@ class NIECore(nn.Module):
         self.register_buffer("slow_mask", slow_mask)
         self.n_slow = slow_count
         self.working_readout = (
-            nn.Linear(slow_count, self.cfg.output_dim, bias=False)
+            nn.Parameter(torch.zeros(self.cfg.output_dim, self.n_exc))
             if slow_count
             else None
         )
-        if self.working_readout is not None:
-            with torch.no_grad():
-                self.working_readout.weight.copy_(
-                    torch.randn(
-                        self.cfg.output_dim, slow_count, generator=generator
-                    ) / math.sqrt(slow_count)
-                )
         self.to(dtype=getattr(torch, self.cfg.dtype))
 
     def recurrent_weight(self) -> torch.Tensor:
@@ -338,15 +337,7 @@ class NIECore(nn.Module):
         dtype = dtype or self.input_weight.dtype
         shape = (batch_size, self.n_neurons)
         zeros = lambda: torch.zeros(shape, device=device, dtype=dtype)
-        return ModelState(
-            zeros(),
-            zeros(),
-            zeros(),
-            zeros(),
-            torch.zeros(
-                batch_size, self.n_slow, device=device, dtype=dtype
-            ),
-        )
+        return ModelState(zeros(), zeros(), zeros(), zeros())
 
     @torch.no_grad()
     def observe_homeostasis(self, rates: torch.Tensor) -> None:
@@ -374,6 +365,8 @@ class NIECore(nn.Module):
         inputs: torch.Tensor,
         state: Optional[ModelState] = None,
         track_eligibility: bool = False,
+        working_trace: Optional[torch.Tensor] = None,
+        fast_trace: Optional[torch.Tensor] = None,
     ) -> CoreOutput:
         if inputs.ndim != 3 or inputs.shape[2] != self.cfg.input_dim:
             raise ValueError(f"inputs must have shape (batch, steps, {self.cfg.input_dim})")
@@ -392,19 +385,23 @@ class NIECore(nn.Module):
         )
         if any(tensor.shape != expected_shape for tensor in state_values):
             raise ValueError(f"state tensors must all have shape {expected_shape}")
-        if state.working_trace is None:
+        if working_trace is None:
             working_trace = torch.zeros(
-                batch_size, self.n_slow, device=inputs.device, dtype=inputs.dtype
+                batch_size, self.n_exc, device=inputs.device, dtype=inputs.dtype
             )
-        else:
-            working_trace = state.working_trace
-        if working_trace.shape != (batch_size, self.n_slow):
+        if fast_trace is None:
+            fast_trace = torch.zeros(
+                batch_size, self.n_exc, device=inputs.device, dtype=inputs.dtype
+            )
+        if working_trace.shape != (batch_size, self.n_exc):
             raise ValueError(
-                f"working_trace must have shape {(batch_size, self.n_slow)}"
+                f"working_trace must have shape {(batch_size, self.n_exc)}"
             )
+        if fast_trace.shape != (batch_size, self.n_exc):
+            raise ValueError(f"fast_trace must have shape {(batch_size, self.n_exc)}")
         if any(
             tensor.device != inputs.device or tensor.dtype != inputs.dtype
-            for tensor in (*state_values, working_trace)
+            for tensor in (*state_values, working_trace, fast_trace)
         ):
             raise ValueError("state tensors must match input device and dtype")
 
@@ -431,7 +428,8 @@ class NIECore(nn.Module):
         )
         alpha = torch.where(self.slow_mask, alpha_slow, alpha_fast)
         rho = torch.where(self.slow_mask, rho_slow, rho_fast)
-        working_decay = math.exp(-self.cfg.dt / self.cfg.tau_mem_slow[1])
+        fast_trace_decay = self.cfg.readout_fast_decay
+        slow_trace_decay = self.cfg.readout_slow_decay
         offset_e = self.threshold_offset[:self.n_exc]
         offset_i = self.threshold_offset[self.n_exc:]
         outputs = []
@@ -520,12 +518,21 @@ class NIECore(nn.Module):
                     * presynaptic.unsqueeze(1)
                 )
             readout_trace = self.readout_kappa * readout_trace + spike_e
-            working_trace = (
-                working_decay * working_trace + spike_e[:, :self.n_slow]
+            fast_trace = (
+                fast_trace_decay * fast_trace
+                + (1.0 - fast_trace_decay) * spike_e
             )
-            output_step = self.readout(readout_trace)
+            working_trace = (
+                slow_trace_decay * working_trace
+                + (1.0 - slow_trace_decay) * spike_e
+            )
+            output_step = self.readout(
+                fast_trace if self.cfg.slow_fraction > 0 else readout_trace
+            )
             if self.working_readout is not None:
-                output_step = output_step + self.working_readout(working_trace)
+                output_step = output_step + F.linear(
+                    working_trace, self.working_readout
+                )
             outputs.append(output_step)
 
         spikes = torch.stack(spike_steps, dim=1)
@@ -545,9 +552,7 @@ class NIECore(nn.Module):
         return CoreOutput(
             spikes=spikes,
             readout=readout,
-            state=ModelState(
-                voltage, adaptation, refractory, previous_spikes, working_trace
-            ),
+            state=ModelState(voltage, adaptation, refractory, previous_spikes),
             rates=rates,
             stats={
                 "max_abs_v": max_abs_voltage,
@@ -563,13 +568,15 @@ class NIECore(nn.Module):
                 if eligibility_recurrent is not None else None
             ),
             readout_eligibility=(
-                readout_trace.detach() if track_eligibility else None
+                fast_trace.detach() if track_eligibility else None
             ),
             working_readout_eligibility=(
                 working_trace.detach()
                 if track_eligibility and self.working_readout is not None
                 else None
             ),
+            working_trace=working_trace.detach(),
+            fast_trace=fast_trace.detach(),
         )
 
     def config_dict(self) -> dict:

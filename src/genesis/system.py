@@ -72,6 +72,8 @@ class GenesisSystem(nn.Module):
         use_memory: bool = True,
         state=None,
         track_eligibility: bool = False,
+        working_trace: Optional[torch.Tensor] = None,
+        fast_trace: Optional[torch.Tensor] = None,
     ) -> SystemOutput:
         if (
             not math.isfinite(memory_weight)
@@ -85,7 +87,11 @@ class GenesisSystem(nn.Module):
                 inputs.shape[0], inputs.device, self.core.input_weight.dtype
             )
         core_output = self.core(
-            inputs, state=state, track_eligibility=track_eligibility
+            inputs,
+            state=state,
+            track_eligibility=track_eligibility,
+            working_trace=working_trace,
+            fast_trace=fast_trace,
         )
         features = core_output.readout[:, -1]
         logits = self.classifier(features) + features @ self.fast_weights
@@ -130,8 +136,11 @@ class GenesisSystem(nn.Module):
                 working_trace is not None
                 and self.core.working_readout is not None
             ):
-                self.core.working_readout.weight.add_(
-                    0.5 * learning_rate * astrocyte_gain
+                working_trace = working_trace / working_trace.square().mean(
+                    dim=1, keepdim=True
+                ).sqrt().clamp_min(1e-3)
+                self.core.working_readout.add_(
+                    learning_rate * astrocyte_gain
                     * (
                         local_output_error.transpose(0, 1) @ working_trace
                     )

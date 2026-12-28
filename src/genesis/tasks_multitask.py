@@ -93,7 +93,7 @@ class MultiTaskSequenceEnvironment:
                 ).to(torch.float32)
                 for _ in range(delay_steps)
             ]
-            symbols.append([class_id, *distractors])
+            symbols.append([class_id, *distractors, torch.zeros(INPUT_DIM)])
         inputs = torch.stack([
             torch.stack((
                 F.one_hot(torch.tensor(sequence[0]), num_classes=INPUT_DIM).float(),
