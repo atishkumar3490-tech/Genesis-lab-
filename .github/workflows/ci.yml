@@ -32,3 +32,23 @@ jobs:
           name: exp-civilization-v2
           path: artifacts/exp_civilization_v2
           if-no-files-found: error
+      - name: Run multi-task heavy trainer
+        run: >-
+          python experiments/exp_multitask_heavy.py
+          --seeds 0,1,2
+          --generations 3
+          --population-size 6
+          --hidden-size 128
+          --steps-per-phase 60
+          --max-nursery-rounds 6
+          --device cpu
+          --checkpoint-dir artifacts/exp_multitask_heavy/checkpoints
+          --output-dir artifacts/exp_multitask_heavy
+      - name: Add multi-task summary to job report
+        run: cat artifacts/exp_multitask_heavy/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload multi-task artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: exp-multitask-heavy
+          path: artifacts/exp_multitask_heavy
+          if-no-files-found: error

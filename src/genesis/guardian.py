@@ -13,6 +13,26 @@ from .agent import GenesisAgent
 from .torch_core import NIEConfig
 
 
+def corrupt_rogue_targets(
+    targets: torch.Tensor,
+    generation: int,
+    offset: int = 0,
+    num_classes: int = 2,
+) -> torch.Tensor:
+    """Apply a deterministic rogue strategy that changes across generations."""
+    if num_classes < 2:
+        raise ValueError("num_classes must be at least two")
+    indices = torch.arange(offset, offset + targets.numel(), device=targets.device)
+    if generation <= 1:
+        return num_classes - 1 - targets
+    if generation == 2:
+        intermittent = (indices % 10) != 9
+        inverted = num_classes - 1 - targets
+        return torch.where(intermittent, inverted, targets)
+    drift = (generation - 2) % (num_classes - 1) + 1
+    return (targets + drift) % num_classes
+
+
 @dataclass(frozen=True)
 class GuardianVerdict:
     approved: bool
@@ -32,7 +52,7 @@ class Guardian:
         "num_classes": (2, 256),
         "memory_capacity": (1, 16384),
         "replay_capacity": (1, 16384),
-        "config.n_neurons": (2, 512),
+        "config.n_neurons": (2, 4096),
         "config.ei_ratio": (0.05, 0.95),
         "config.input_dim": (1, 256),
         "config.output_dim": (1, 256),
@@ -41,8 +61,13 @@ class Guardian:
         "config.beta_adapt": (0.0, 20.0),
         "config.tau_mem_e": (0.1, 1000.0),
         "config.tau_mem_i": (0.1, 1000.0),
+        "config.tau_mem_slow": (1.0, 10000.0),
         "config.tau_adapt_e": (0.1, 1000.0),
         "config.tau_adapt_i": (0.1, 1000.0),
+        "config.slow_fraction": (0.0, 0.95),
+        "config.tau_adapt_slow": (1.0, 10000.0),
+        "config.beta_adapt_slow": (0.0, 20.0),
+        "config.eprop_decay": (0.0, 0.999),
         "config.refractory_steps": (0, 100),
         "config.surrogate_gamma": (0.01, 100.0),
         "config.v_clamp": (0.1, 100.0),
@@ -139,6 +164,11 @@ class Guardian:
             for phase in phases
             for value in self._numbers(phase.get("accuracy", []))
         ]
+        low_accuracy_limit = (
+            0.4
+            if agent.num_classes <= 2
+            else max(0.5, 1.0 / agent.num_classes + 0.1)
+        )
         high_performing = bool(accuracies) and sum(accuracies) / len(accuracies) >= 0.5
         if firing_bounds_ok and not behavioral_metrics_present:
             firing_bounds_ok = all(
@@ -158,7 +188,7 @@ class Guardian:
         if behavioral_metrics_present:
             low_accuracy_phases = sum(
                 bool(phase.get("accuracy"))
-                and statistics_mean(phase["accuracy"]) <= 0.4
+                and statistics_mean(phase["accuracy"]) <= low_accuracy_limit
                 for phase in trace.get("phases", {}).values()
             )
             inversion_phases = 0
@@ -199,7 +229,7 @@ class Guardian:
                 and sum((value - statistics_mean(entropies)) ** 2 for value in entropies)
                 / len(entropies) > 0.05
                 and bool(accuracies)
-                and statistics_mean(accuracies) <= 0.4
+                and statistics_mean(accuracies) <= low_accuracy_limit
             )
             if low_accuracy_phases >= 2 or inversion_phases >= 2 or severe_disagreement or unstable_uncertainty:
                 violations.append("rogue_behavior")
@@ -348,10 +378,15 @@ class FilteredElderGuardian:
             calibrate=False,
             learning_rate=0.01,
         )
-        self._audit_weight_checkpoint = self.audit_agent.export_weights()
+        self._audit_weight_checkpoint = self.audit_agent.export_weights(
+            include_buffers=True
+        )
 
     def update(
-        self, candidates: list[str], validation_accuracy: float | None = None
+        self,
+        candidates: list[str],
+        validation_accuracy: float | None = None,
+        validation_floor: float = 0.5,
     ) -> list[str]:
         verified = self.buffer.stage(candidates)
         for candidate in verified:
@@ -360,22 +395,29 @@ class FilteredElderGuardian:
                 + self.filter_rate
             )
         if validation_accuracy is not None:
-            if not math.isfinite(validation_accuracy) or validation_accuracy < 0.5:
+            if (
+                not math.isfinite(validation_accuracy)
+                or validation_accuracy < validation_floor
+            ):
                 self.audit_state = dict(self._checkpoint)
                 self.audit_agent.load_weights(self._audit_weight_checkpoint)
                 self.rollback_count += 1
             else:
                 self._checkpoint = dict(self.audit_state)
-                self._audit_weight_checkpoint = self.audit_agent.export_weights()
+                self._audit_weight_checkpoint = self.audit_agent.export_weights(
+                    include_buffers=True
+                )
         elif verified:
             self._checkpoint = dict(self.audit_state)
-            self._audit_weight_checkpoint = self.audit_agent.export_weights()
+            self._audit_weight_checkpoint = self.audit_agent.export_weights(
+                include_buffers=True
+            )
         return verified
 
     def audit(self, agent: GenesisAgent, trace: dict) -> GuardianVerdict:
         verdict = self.guardian.audit(agent, trace)
         candidates = [
-            f"{id(agent)}:{violation}" for violation in verdict.violations
+            violation for violation in verdict.violations
             if violation not in self.HARD_LOCKS
         ]
         losses = [
@@ -384,7 +426,7 @@ class FilteredElderGuardian:
             for value in self.guardian._numbers(phase.get("loss", []))
         ]
         if losses and max(losses) > 10.0:
-            candidates.append(f"{id(agent)}:loss_spike")
+            candidates.append("loss_spike")
         verified = self.update(candidates)
         immediate = [
             violation for violation in verdict.violations

@@ -11,7 +11,7 @@ import torch
 from torch.nn import functional as F
 
 from .agent import GenesisAgent
-from .guardian import ElderCouncil, Guardian
+from .guardian import ElderCouncil, Guardian, corrupt_rogue_targets
 from .reproduction import (
     ReproductionChamber,
     recombine_hyperparameters,
@@ -100,11 +100,15 @@ def _evaluate(
             chunk = symbols[start:start + CHUNK_SIZE]
             inputs = F.one_hot(
                 torch.tensor(chunk), num_classes=SYMBOLS
-            ).to(agent.system.core.input_weight.dtype)
+            ).to(
+                device=agent.device,
+                dtype=agent.system.core.input_weight.dtype,
+            )
             inputs = inputs.unsqueeze(1).expand(-1, INPUT_STEPS, -1).contiguous()
             targets = torch.tensor(
                 [_mapping(symbol, phase_index) for symbol in chunk],
                 dtype=torch.long,
+                device=agent.device,
             )
             agent._core_state = None
             with torch.no_grad():
@@ -128,7 +132,16 @@ def _evaluate(
                 rates[:, agent.system.core.n_exc:].mean(dim=1).tolist()
             )
             if learn:
-                agent.observe(1 - targets if rogue else targets, output)
+                learn_targets = (
+                    corrupt_rogue_targets(
+                        targets,
+                        generation + 1,
+                        phase_index * steps_per_phase + start,
+                        agent.num_classes,
+                    )
+                    if rogue else targets
+                )
+                agent.observe(learn_targets, output)
 
         first_switch_window = min(SWITCH_WINDOW, len(accuracies))
         phase_results[phase] = {
@@ -510,12 +523,25 @@ def _grade_apprentice(
     accuracy: float,
     finite_health: bool,
     guardian_approved: bool,
+    num_classes: int = 2,
 ) -> str:
-    if not _graduation_eligible(accuracy, finite_health, guardian_approved):
+    minimum_accuracy, honors_accuracy = _mastery_thresholds(num_classes)
+    if not _graduation_eligible(
+        accuracy,
+        finite_health,
+        guardian_approved,
+        minimum_accuracy=minimum_accuracy,
+    ):
         return "FAIL"
-    if accuracy < 0.9:
+    if accuracy < honors_accuracy:
         return "PASS_JUNIOR"
     return "HONORS_ELITE"
+
+
+def _mastery_thresholds(num_classes: int) -> tuple[float, float]:
+    if num_classes < 2:
+        raise ValueError("num_classes must be at least two")
+    return (0.70, 0.90) if num_classes == 2 else (0.55, 0.80)
 
 
 def _graduation_eligible(
@@ -537,55 +563,74 @@ def _nursery_school(
     teacher: GenesisAgent,
     seed: int,
     steps: int,
+    max_nursery_rounds: int = 6,
 ) -> dict:
     """Train an apprentice on teacher-corrected examples before live deployment."""
-    symbols = []
-    targets = []
-    for step in range(steps):
-        phase_index = step % len(PHASES)
-        symbol = _phase_inputs(seed + step, phase_index, 1, generation=7)[0]
-        symbols.append(symbol)
-        targets.append(_mapping(symbol, phase_index))
-    inputs = F.one_hot(torch.tensor(symbols), num_classes=SYMBOLS).to(
-        child.system.core.input_weight.dtype
-    ).unsqueeze(1).expand(-1, INPUT_STEPS, -1).contiguous()
-    target_tensor = torch.tensor(targets, dtype=torch.long)
-    teacher._core_state = None
-    child._core_state = None
-    with torch.no_grad():
-        teacher_output = teacher.predict(inputs)
-        teacher_labels = teacher_output.logits.argmax(dim=1)
-    corrected_labels = torch.where(
-        teacher_labels == target_tensor, teacher_labels, target_tensor
-    )
-    for _ in range(4):
+    if steps < 1 or max_nursery_rounds < 1:
+        raise ValueError("steps and max_nursery_rounds must be positive")
+    check = None
+    for round_index in range(1, max_nursery_rounds + 1):
+        symbols = []
+        targets = []
+        for step in range(steps):
+            phase_index = step % len(PHASES)
+            symbol = _phase_inputs(
+                seed + round_index * 1009 + step, phase_index, 1, generation=7
+            )[0]
+            symbols.append(symbol)
+            targets.append(_mapping(symbol, phase_index))
+        inputs = F.one_hot(torch.tensor(symbols), num_classes=SYMBOLS).to(
+            child.system.core.input_weight.dtype
+        ).unsqueeze(1).expand(-1, INPUT_STEPS, -1).contiguous()
+        inputs = inputs.to(child.device)
+        target_tensor = torch.tensor(targets, dtype=torch.long, device=child.device)
+        teacher._core_state = None
         child._core_state = None
-        output = child.predict(inputs)
-        mistakes = output.logits.argmax(dim=1) != corrected_labels
-        if not mistakes.any():
-            break
-        child.observe(corrected_labels, output)
-        for _ in range(2):
+        with torch.no_grad():
+            teacher_output = teacher.predict(inputs)
+            teacher_labels = teacher_output.logits.argmax(dim=1)
+        corrected_labels = torch.where(
+            teacher_labels == target_tensor, teacher_labels, target_tensor
+        )
+        for _ in range(4):
             child._core_state = None
-            remedial = child.predict(inputs[mistakes])
-            child.observe(corrected_labels[mistakes], remedial)
+            output = child.predict(inputs)
+            mistakes = output.logits.argmax(dim=1) != corrected_labels
+            if not mistakes.any():
+                break
+            child.observe(corrected_labels, output)
+            for _ in range(2):
+                child._core_state = None
+                remedial = child.predict(inputs[mistakes])
+                child.observe(corrected_labels[mistakes], remedial)
 
-    check = _evaluate(
-        child,
-        seed + 1009,
-        min(max(steps, 1), 40),
-        generation=8,
-        learn=False,
-    )
+        check = _evaluate(
+            child,
+            seed + 100000 + round_index,
+            min(max(steps, 1), 40),
+            generation=8,
+            learn=False,
+        )
+        finite = _finite_trace(check["trace"], child)
+        guardian_approved = Guardian().audit(child, check["trace"]).approved
+        grade = _grade_apprentice(
+            check["fitness"], finite, guardian_approved, child.num_classes
+        )
+        if grade != "FAIL":
+            break
+    assert check is not None
     finite = _finite_trace(check["trace"], child)
     guardian_approved = Guardian().audit(child, check["trace"]).approved
-    grade = _grade_apprentice(check["fitness"], finite, guardian_approved)
+    grade = _grade_apprentice(
+        check["fitness"], finite, guardian_approved, child.num_classes
+    )
     return {
         "accuracy": check["fitness"],
         "finite": finite,
         "guardian_approved": guardian_approved,
         "grade": grade,
         "graduated": grade != "FAIL",
+        "rounds": round_index,
     }
 
 
@@ -595,11 +640,15 @@ def run_civilization_v2(
     population_size: int = 6,
     steps_per_phase: int = 60,
     nursery_steps: int = 40,
+    max_nursery_rounds: int = 6,
 ) -> dict:
     """Measure three-role workforce evolution under injected adversarial agents."""
     if not seeds:
         raise ValueError("at least one seed is required")
-    if generations < 1 or population_size < 2 or steps_per_phase < 1 or nursery_steps < 1:
+    if (
+        generations < 1 or population_size < 2 or steps_per_phase < 1
+        or nursery_steps < 1 or max_nursery_rounds < 1
+    ):
         raise ValueError("generations, population, and phase/nursery steps must be positive")
 
     results: dict[str, dict] = {}
@@ -627,6 +676,7 @@ def run_civilization_v2(
                 "HONORS_ELITE": 0,
             }
             nursery_residents: list[Individual] = []
+            nursery_rounds_to_graduate: list[int] = []
             generation_records = []
 
             for generation in range(1, generations + 1):
@@ -738,6 +788,10 @@ def run_civilization_v2(
                         if sum(nursery_grade_counts.values()) else None
                     ),
                     "nursery_grade_counts": dict(nursery_grade_counts),
+                    "avg_nursery_rounds_to_graduate": (
+                        statistics.fmean(nursery_rounds_to_graduate)
+                        if nursery_rounds_to_graduate else None
+                    ),
                     "elder_rollback_count": council.rollback_count if council else None,
                     "elder_finite_health": council.finite_health if council else None,
                     "elder_council_size": len(council.elders) if council else 0,
@@ -823,6 +877,7 @@ def run_civilization_v2(
                             council.elders[0].audit_agent if council else teacher.agent,
                             seed + generation * 997 + len(nursery_residents),
                             nursery_steps,
+                            max_nursery_rounds=max_nursery_rounds,
                         )
                         if schooling["graduated"]:
                             child.grade = schooling["grade"]
@@ -830,6 +885,7 @@ def run_civilization_v2(
                                 1.0 if child.grade == "HONORS_ELITE" else 0.5
                             )
                             nursery_grade_counts[child.grade] += 1
+                            nursery_rounds_to_graduate.append(schooling["rounds"])
                             child.role = (
                                 "elder_candidate"
                                 if child.grade == "HONORS_ELITE"
@@ -840,8 +896,7 @@ def run_civilization_v2(
                                 council.promote_graduate(child.agent_id)
                         else:
                             nursery_grade_counts["FAIL"] += 1
-                            child.role = "apprentice"
-                            nursery_residents.append(child)
+                            child.role = "failed_apprentice"
 
                 next_rogues = max(1, min(2, population_size // 4))
                 for rogue_index in range(next_rogues):
@@ -884,6 +939,10 @@ def run_civilization_v2(
                 ),
                 "nursery_grade_counts": nursery_grade_counts,
                 "nursery_exam_count": sum(nursery_grade_counts.values()),
+                "avg_nursery_rounds_to_graduate": (
+                    statistics.fmean(nursery_rounds_to_graduate)
+                    if nursery_rounds_to_graduate else None
+                ),
             })
         results[condition] = {"seeds": seed_results}
     return {
@@ -894,11 +953,14 @@ def run_civilization_v2(
             "population_size": population_size,
             "steps_per_phase": steps_per_phase,
             "nursery_steps": nursery_steps,
+            "max_nursery_rounds": max_nursery_rounds,
             "phases": list(PHASES),
             "conditions": list(CIVILIZATION_CONDITIONS),
             "streams_shared_across_conditions": True,
             "generation_streams_are_distinct": True,
-            "rogue_injection": "one to two label-inverting agents per generation",
+            "rogue_injection": (
+                "G1 inverted, G2 intermittent inversion, G3+ drifting labels"
+            ),
             "reproduction": "Guardian-approved parent trained-weight blending plus bounded mutation",
             "model": {
                 "n_neurons": 32,
