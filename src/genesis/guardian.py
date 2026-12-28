@@ -63,6 +63,10 @@ class Guardian:
         "config.tau_mem_i": (0.1, 1000.0),
         "config.tau_adapt_e": (0.1, 1000.0),
         "config.tau_adapt_i": (0.1, 1000.0),
+        "config.slow_fraction": (0.0, 0.95),
+        "config.tau_adapt_slow": (1.0, 10000.0),
+        "config.beta_adapt_slow": (0.0, 20.0),
+        "config.eprop_decay": (0.0, 0.999),
         "config.refractory_steps": (0, 100),
         "config.surrogate_gamma": (0.01, 100.0),
         "config.v_clamp": (0.1, 100.0),
@@ -159,7 +163,11 @@ class Guardian:
             for phase in phases
             for value in self._numbers(phase.get("accuracy", []))
         ]
-        low_accuracy_limit = 0.4 if agent.num_classes <= 2 else 0.5 / agent.num_classes
+        low_accuracy_limit = (
+            0.4
+            if agent.num_classes <= 2
+            else max(0.5, 1.0 / agent.num_classes + 0.1)
+        )
         high_performing = bool(accuracies) and sum(accuracies) / len(accuracies) >= 0.5
         if firing_bounds_ok and not behavioral_metrics_present:
             firing_bounds_ok = all(
@@ -408,7 +416,7 @@ class FilteredElderGuardian:
     def audit(self, agent: GenesisAgent, trace: dict) -> GuardianVerdict:
         verdict = self.guardian.audit(agent, trace)
         candidates = [
-            f"{id(agent)}:{violation}" for violation in verdict.violations
+            violation for violation in verdict.violations
             if violation not in self.HARD_LOCKS
         ]
         losses = [
@@ -417,18 +425,8 @@ class FilteredElderGuardian:
             for value in self.guardian._numbers(phase.get("loss", []))
         ]
         if losses and max(losses) > 10.0:
-            candidates.append(f"{id(agent)}:loss_spike")
-        validation_accuracy = [
-            float(value)
-            for phase in trace.get("phases", {}).values()
-            for value in self.guardian._numbers(phase.get("accuracy", []))
-            if math.isfinite(float(value))
-        ]
-        verified = self.update(
-            candidates,
-            statistics_mean(validation_accuracy) if validation_accuracy else None,
-            validation_floor=1.0 / max(1, agent.num_classes),
-        )
+            candidates.append("loss_spike")
+        verified = self.update(candidates)
         immediate = [
             violation for violation in verdict.violations
             if violation in self.HARD_LOCKS

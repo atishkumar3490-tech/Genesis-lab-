@@ -49,6 +49,8 @@ def test_multitask_environment_is_seeded_and_has_four_classes_and_delay():
     assert pattern.inputs.shape == (32, 4, 8)
     assert recall.inputs.shape == (32, 6, 8)
     assert torch.all(recall.inputs[:, 1:, 4:].sum(dim=2) <= 0.151)
+    assert torch.count_nonzero(recall.inputs[:, -1, :4]) == 0
+    assert torch.equal(recall.inputs[:, 0, :4].argmax(dim=1), recall.targets)
     assert set(pattern.targets.tolist()) == {0, 1, 2, 3}
     shifted = MultiTaskSequenceEnvironment(12).generate_pattern_batch(
         32, phase="shifted"
@@ -62,6 +64,14 @@ def test_agent_forward_and_update_support_four_classes_and_auto_device():
     output = agent.predict(batch.inputs)
     assert output.logits.shape == (4, 4)
     assert output.logits.device == agent.device
+    assert not output.logits.requires_grad
+    assert agent.system.core.slow_mask.any()
+    assert output.core.eligibility_input.shape == (
+        4, agent.system.core.n_neurons, 8
+    )
+    assert output.core.eligibility_recurrent.shape == (
+        4, agent.system.core.n_neurons, agent.system.core.n_neurons
+    )
     assert agent.observe(batch.targets, output) >= 0.0
     assert agent.get_params()["device"] == str(agent.device)
     clone = GenesisAgent.from_params(agent.get_params(), seed=4)
@@ -83,11 +93,93 @@ def test_multiclass_observation_updates_learned_spiking_readout():
     )
 
 
-def test_four_class_guardian_preserves_chance_healthy_and_catches_corruption():
+def test_online_eligibility_persists_across_delay_chunks_and_resets_at_boundary():
+    agent = _agent(num_classes=4)
+    batch = MultiTaskSequenceEnvironment(23).generate_delayed_recall_batch(
+        4, delay_steps=4
+    )
+    agent.reset_state(keep_episodic=False)
+    agent.predict(batch.inputs[:, :2])
+    first_trace = agent._eligibility_traces[0][0].clone()
+    agent.predict(batch.inputs[:, 2:])
+    assert agent._core_state is not None
+    assert not torch.equal(agent._eligibility_traces[0][0], first_trace)
+    agent.reset_state(keep_episodic=False)
+    assert agent._core_state is None
+    assert agent._eligibility_traces is None
+
+
+def test_astrocyte_gate_dampens_stable_error_and_opens_for_surprise():
+    agent = _agent(num_classes=4)
+    first = agent.astrocyte.gain(1.0, "pattern")
+    stable = agent.astrocyte.gain(0.5, "pattern")
+    surprised = agent.astrocyte.gain(4.0, "pattern")
+    assert stable < first < surprised
+
+
+def test_128_neuron_agent_reaches_unseen_multitask_mastery():
+    config = NIEConfig(
+        n_neurons=128,
+        ei_ratio=0.8,
+        input_dim=8,
+        output_dim=16,
+        connection_prob=0.2,
+        readout_tau=20.0,
+        seed=2026,
+        homeostasis_enabled=False,
+    )
+    agent = GenesisAgent(
+        config=config,
+        num_classes=4,
+        seed=2026,
+        memory_capacity=8,
+        replay_capacity=8,
+        learning_rate=0.1,
+        memory_enabled=False,
+        context_aware=False,
+        surprise_gating=False,
+        calibrate=False,
+    )
+    practice = MultiTaskSequenceEnvironment(seed=2026)
+    for _ in range(6):
+        for task in ("pattern", "delayed_recall"):
+            for _ in range(3):
+                if task == "pattern":
+                    batch = practice.generate_pattern_batch(20)
+                else:
+                    batch = practice.generate_delayed_recall_batch(
+                        20, delay_steps=4
+                    )
+                agent.reset_state(keep_episodic=False)
+                output = agent.predict(batch.inputs)
+                agent.observe(
+                    batch.targets,
+                    output,
+                    plasticity_group=task,
+                    store_memory=False,
+                )
+
+    validation = MultiTaskSequenceEnvironment(seed=99173)
+    measured = {}
+    for task in ("pattern", "delayed_recall"):
+        batch = (
+            validation.generate_pattern_batch(512)
+            if task == "pattern"
+            else validation.generate_delayed_recall_batch(512, delay_steps=4)
+        )
+        agent.reset_state(keep_episodic=False)
+        with torch.no_grad():
+            predictions = agent.predict(batch.inputs).logits.argmax(dim=1)
+        measured[task] = (predictions == batch.targets).float().mean().item()
+    assert measured["pattern"] >= 0.80, measured
+    assert measured["delayed_recall"] >= 0.80, measured
+
+
+def test_four_class_guardian_separates_mastery_from_corruption():
     agent = _agent(num_classes=4)
     targets = [index % 4 for index in range(100)]
     healthy_predictions = [
-        target if index % 4 == 0 else (target + 1) % 4
+        target if index % 20 < 17 else (target + 1) % 4
         for index, target in enumerate(targets)
     ]
     rogue_predictions = [
@@ -117,7 +209,8 @@ def test_four_class_guardian_preserves_chance_healthy_and_catches_corruption():
         }
 
     guardian = Guardian()
-    assert guardian.audit(agent, trace(healthy_predictions)).approved
+    healthy_verdict = guardian.audit(agent, trace(healthy_predictions))
+    assert healthy_verdict.approved
     rogue_verdict = guardian.audit(agent, trace(rogue_predictions))
     assert not rogue_verdict.approved
     assert "rogue_behavior" in rogue_verdict.violations
@@ -152,6 +245,31 @@ def test_four_class_elder_uses_configured_baseline_with_partial_validation_label
         }
     }
     assert elder.audit(agent, trace).approved
+    assert elder.rollback_count == 0
+
+
+def test_filtered_elder_verifies_shifting_audit_evidence_without_false_rollbacks():
+    elder = FilteredElderGuardian(seed=12)
+    targets = [index % 4 for index in range(100)]
+    trace = {
+        "phases": {
+            "pattern": {
+                "accuracy": [0.9],
+                "loss": [12.0],
+                "predictions": targets,
+                "targets": targets,
+                "firing_rates": {
+                    "excitatory": [0.1],
+                    "inhibitory": [0.1],
+                },
+            }
+        }
+    }
+    first = elder.audit(_agent(seed=13, num_classes=4), trace)
+    second = elder.audit(_agent(seed=14, num_classes=4), trace)
+    assert first.approved
+    assert not second.approved
+    assert "loss_spike" in second.violations
     assert elder.rollback_count == 0
 
 

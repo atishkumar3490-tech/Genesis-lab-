@@ -132,7 +132,6 @@ def _evaluate(
             "loss": losses.detach().cpu().tolist(),
             "predictions": predictions.detach().cpu().tolist(),
             "targets": batch.targets.detach().cpu().tolist(),
-            "reference_predictions": batch.targets.detach().cpu().tolist(),
             "probabilities": probabilities.detach().cpu().tolist(),
             "firing_rates": {
                 "excitatory": [rates[:, :n_exc].mean().item()],
@@ -171,7 +170,9 @@ def _train_round(
                 rogue_generation,
                 num_classes=agent.num_classes,
             )
-        agent.observe(targets, output)
+        agent.observe(
+            targets, output, plasticity_group=batch.task
+        )
 
 
 def _train_until_mastery(

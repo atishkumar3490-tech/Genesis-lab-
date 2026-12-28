@@ -32,6 +32,10 @@ class NIEConfig:
     tau_mem_i: tuple[float, float] = (5.0, 20.0)
     tau_adapt_e: tuple[float, float] = (50.0, 400.0)
     tau_adapt_i: tuple[float, float] = (20.0, 150.0)
+    slow_fraction: float = 0.35
+    tau_adapt_slow: tuple[float, float] = (800.0, 2400.0)
+    beta_adapt_slow: float = 1.0
+    eprop_decay: float = 0.9
     refractory_steps: int = 0
     surrogate_gamma: float = 5.0
     detach_reset: bool = True
@@ -76,6 +80,13 @@ class NIEConfig:
             lo, hi = getattr(self, name)
             if lo <= 0 or hi <= lo:
                 raise NIEConfigError(f"{name} must satisfy 0 < min < max")
+        lo, hi = self.tau_adapt_slow
+        if lo <= 0 or hi <= lo:
+            raise NIEConfigError("tau_adapt_slow must satisfy 0 < min < max")
+        if not 0.0 <= self.slow_fraction < 1.0 or self.beta_adapt_slow < 0:
+            raise NIEConfigError("invalid slow-timescale ALIF settings")
+        if not 0.0 <= self.eprop_decay < 1.0:
+            raise NIEConfigError("eprop_decay must be in [0, 1)")
         if self.refractory_steps < 0 or self.surrogate_gamma <= 0:
             raise NIEConfigError("refractory_steps must be non-negative and surrogate_gamma positive")
         if self.v_clamp <= self.v_threshold or self.explode_limit <= self.v_clamp:
@@ -164,9 +175,14 @@ class _ALIFPopulation(nn.Module):
         alpha: torch.Tensor,
         rho: torch.Tensor,
         threshold_offset: torch.Tensor,
+        slow_mask: torch.Tensor,
+        beta_adapt_slow: float,
     ):
         adaptation = rho * adaptation + (1.0 - rho) * previous_spike
-        threshold = self.threshold + threshold_offset + self.beta * adaptation
+        threshold = (
+            self.threshold + threshold_offset + self.beta * adaptation
+            + beta_adapt_slow * slow_mask * adaptation
+        )
         voltage_raw = alpha * voltage + (1.0 - alpha) * current
         voltage_pre = voltage_raw.clamp(-self.v_clamp, self.v_clamp)
         spike = _SurrogateSpike.apply(voltage_pre - threshold, self.gamma)
@@ -202,6 +218,9 @@ class CoreOutput:
     state: ModelState
     rates: torch.Tensor
     stats: dict[str, float]
+    eligibility_input: Optional[torch.Tensor] = None
+    eligibility_recurrent: Optional[torch.Tensor] = None
+    readout_eligibility: Optional[torch.Tensor] = None
 
 
 class NIECore(nn.Module):
@@ -269,6 +288,13 @@ class NIECore(nn.Module):
         self.register_buffer("target_rate", target_rate)
         self.register_buffer("rate_ema", target_rate.clone())
         self.register_buffer("threshold_offset", torch.zeros(self.n_neurons))
+        slow_mask = torch.zeros(self.n_neurons, dtype=torch.bool)
+        slow_count = min(
+            self.n_exc - 1,
+            int(round(self.n_exc * self.cfg.slow_fraction)),
+        )
+        slow_mask[:slow_count] = True
+        self.register_buffer("slow_mask", slow_mask)
         self.to(dtype=getattr(torch, self.cfg.dtype))
 
     def recurrent_weight(self) -> torch.Tensor:
@@ -312,7 +338,12 @@ class NIECore(nn.Module):
             "mean_offset": self.threshold_offset.mean().detach().item(),
         }
 
-    def forward(self, inputs: torch.Tensor, state: Optional[ModelState] = None) -> CoreOutput:
+    def forward(
+        self,
+        inputs: torch.Tensor,
+        state: Optional[ModelState] = None,
+        track_eligibility: bool = False,
+    ) -> CoreOutput:
         if inputs.ndim != 3 or inputs.shape[2] != self.cfg.input_dim:
             raise ValueError(f"inputs must have shape (batch, steps, {self.cfg.input_dim})")
         batch_size, steps, _ = inputs.shape
@@ -338,15 +369,46 @@ class NIECore(nn.Module):
         current_input = F.linear(inputs, self.input_weight, self.input_bias)
         alpha_e, rho_e = self.pop_e.decay_factors()
         alpha_i, rho_i = self.pop_i.decay_factors()
+        alpha_fast = torch.cat((
+            alpha_e.expand(self.n_exc),
+            alpha_i.expand(self.n_inh),
+        ))
+        rho_fast = torch.cat((
+            rho_e.expand(self.n_exc),
+            rho_i.expand(self.n_inh),
+        ))
+        rho_slow = torch.full_like(
+            rho_fast,
+            math.exp(-self.cfg.dt / self.cfg.tau_adapt_slow[1]),
+        )
+        alpha = alpha_fast
+        rho = torch.where(self.slow_mask, rho_slow, rho_fast)
         offset_e = self.threshold_offset[:self.n_exc]
         offset_i = self.threshold_offset[self.n_exc:]
         outputs = []
         spike_steps = []
+        eligibility_input = eligibility_recurrent = None
+        if track_eligibility:
+            eligibility_input = torch.zeros(
+                batch_size,
+                self.n_neurons,
+                self.cfg.input_dim,
+                device=inputs.device,
+                dtype=inputs.dtype,
+            )
+            eligibility_recurrent = torch.zeros(
+                batch_size,
+                self.n_neurons,
+                self.n_neurons,
+                device=inputs.device,
+                dtype=inputs.dtype,
+            )
         readout_trace = torch.zeros(
             batch_size, self.n_exc, device=inputs.device, dtype=inputs.dtype
         )
         max_abs_voltage = 0.0
         for step in range(steps):
+            presynaptic = previous_spikes
             current = current_input[:, step] + F.linear(previous_spikes, weights)
             spike_e, voltage_e, adapt_e, refractory_e, raw_e = self.pop_e.step(
                 current[:, :self.n_exc],
@@ -354,9 +416,11 @@ class NIECore(nn.Module):
                 adaptation[:, :self.n_exc],
                 refractory[:, :self.n_exc],
                 previous_spikes[:, :self.n_exc],
-                alpha_e,
-                rho_e,
+                alpha[:self.n_exc],
+                rho[:self.n_exc],
                 offset_e,
+                self.slow_mask[:self.n_exc].to(inputs.dtype),
+                self.cfg.beta_adapt_slow,
             )
             spike_i, voltage_i, adapt_i, refractory_i, raw_i = self.pop_i.step(
                 current[:, self.n_exc:],
@@ -364,9 +428,11 @@ class NIECore(nn.Module):
                 adaptation[:, self.n_exc:],
                 refractory[:, self.n_exc:],
                 previous_spikes[:, self.n_exc:],
-                alpha_i,
-                rho_i,
+                alpha[self.n_exc:],
+                rho[self.n_exc:],
                 offset_i,
+                self.slow_mask[self.n_exc:].to(inputs.dtype),
+                self.cfg.beta_adapt_slow,
             )
             spikes = torch.cat((spike_e, spike_i), dim=1)
             raw_voltage = torch.cat((raw_e, raw_i), dim=1)
@@ -383,6 +449,27 @@ class NIECore(nn.Module):
             refractory = torch.cat((refractory_e, refractory_i), dim=1)
             previous_spikes = spikes
             spike_steps.append(spikes)
+            if track_eligibility:
+                threshold = self.cfg.v_threshold + self.threshold_offset + torch.cat((
+                    (self.cfg.beta_adapt + self.cfg.beta_adapt_slow
+                     * self.slow_mask[:self.n_exc].to(inputs.dtype)) * adapt_e,
+                    (self.cfg.beta_adapt + self.cfg.beta_adapt_slow
+                     * self.slow_mask[self.n_exc:].to(inputs.dtype)) * adapt_i,
+                ), dim=1)
+                pseudo_derivative = 1.0 / (
+                    1.0 + self.cfg.surrogate_gamma
+                    * (raw_voltage - threshold).abs()
+                ).square()
+                eligibility_input = (
+                    self.cfg.eprop_decay * eligibility_input
+                    + pseudo_derivative.unsqueeze(2)
+                    * inputs[:, step].unsqueeze(1)
+                )
+                eligibility_recurrent = (
+                    self.cfg.eprop_decay * eligibility_recurrent
+                    + pseudo_derivative.unsqueeze(2)
+                    * presynaptic.unsqueeze(1)
+                )
             readout_trace = self.readout_kappa * readout_trace + spike_e
             outputs.append(self.readout(readout_trace))
 
@@ -406,6 +493,16 @@ class NIECore(nn.Module):
                 "nan_count": 0,
                 "inf_count": 0,
             },
+            eligibility_input=(
+                eligibility_input.detach() if eligibility_input is not None else None
+            ),
+            eligibility_recurrent=(
+                eligibility_recurrent.detach()
+                if eligibility_recurrent is not None else None
+            ),
+            readout_eligibility=(
+                readout_trace.detach() if track_eligibility else None
+            ),
         )
 
     def config_dict(self) -> dict:

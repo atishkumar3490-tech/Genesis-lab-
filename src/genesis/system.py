@@ -71,6 +71,7 @@ class GenesisSystem(nn.Module):
         temperature: float = 1.0,
         use_memory: bool = True,
         state=None,
+        track_eligibility: bool = False,
     ) -> SystemOutput:
         if (
             not math.isfinite(memory_weight)
@@ -83,7 +84,9 @@ class GenesisSystem(nn.Module):
             self.memory_state = self.memory.new_state(
                 inputs.shape[0], inputs.device, self.core.input_weight.dtype
             )
-        core_output = self.core(inputs, state=state)
+        core_output = self.core(
+            inputs, state=state, track_eligibility=track_eligibility
+        )
         features = core_output.readout[:, -1]
         logits = self.classifier(features) + features @ self.fast_weights
         keys = core_output.spikes[:, :, :self.core.n_exc].mean(dim=1)
@@ -105,24 +108,63 @@ class GenesisSystem(nn.Module):
         output: SystemOutput,
         targets: torch.Tensor,
         learning_rate: float,
+        astrocyte_gain: float = 1.0,
     ) -> None:
         error = torch.nn.functional.one_hot(targets, self.num_classes).to(
             output.logits.dtype
         ) - torch.softmax(output.logits, dim=1)
         if self.num_classes > 2:
+            classifier_weight = self.classifier.weight.detach().clone()
+            local_output_error = error @ classifier_weight
+            if output.core.readout_eligibility is not None:
+                self.core.readout.weight.add_(
+                    0.05 * learning_rate * astrocyte_gain
+                    * (
+                        local_output_error.transpose(0, 1)
+                        @ output.core.readout_eligibility
+                    )
+                    / max(1, targets.shape[0])
+                ).clamp_(-8.0, 8.0)
+            local_neuron_error = local_output_error @ self.core.readout.weight
+            local_neuron_error = torch.nn.functional.pad(
+                local_neuron_error, (0, self.core.n_inh)
+            )
             eligibility = output.features
             feature_scale = eligibility.square().mean(dim=1, keepdim=True).sqrt()
             eligibility = eligibility / feature_scale.clamp_min(1e-3)
             normalized_error = error / max(1, error.shape[0])
             self.classifier.weight.add_(
-                learning_rate * normalized_error.transpose(0, 1) @ eligibility
+                learning_rate * astrocyte_gain
+                * (normalized_error.transpose(0, 1) @ eligibility)
             ).clamp_(-3.0, 3.0)
             self.classifier.bias.add_(
-                learning_rate * normalized_error.sum(dim=0)
+                learning_rate * astrocyte_gain * normalized_error.sum(dim=0)
             ).clamp_(-3.0, 3.0)
             self.fast_weights.add_(
-                learning_rate * eligibility.transpose(0, 1) @ normalized_error
+                learning_rate * astrocyte_gain
+                * (eligibility.transpose(0, 1) @ normalized_error)
             ).clamp_(-3.0, 3.0)
+            input_trace = output.core.eligibility_input
+            recurrent_trace = output.core.eligibility_recurrent
+            if input_trace is not None and recurrent_trace is not None:
+                divisor = max(1, targets.shape[0])
+                input_delta = torch.einsum(
+                    "bn,bnd->nd", local_neuron_error, input_trace
+                ) / divisor
+                recurrent_delta = torch.einsum(
+                    "bn,bnm->nm", local_neuron_error, recurrent_trace
+                ) / divisor
+                recurrent_delta = (
+                    recurrent_delta
+                    * self.core.recurrent_sign.unsqueeze(0)
+                    * self.core.recurrent_mask
+                    * torch.sigmoid(self.core.recurrent_raw)
+                )
+                rate = 0.01 * learning_rate * astrocyte_gain
+                self.core.input_weight.add_(rate * input_delta).clamp_(-8.0, 8.0)
+                self.core.recurrent_raw.add_(
+                    rate * recurrent_delta
+                ).clamp_(-8.0, 8.0)
             return
         self.fast_weights.add_(
             learning_rate * output.features.transpose(0, 1) @ error
