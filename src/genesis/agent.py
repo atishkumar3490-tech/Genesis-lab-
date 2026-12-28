@@ -276,6 +276,7 @@ class GenesisAgent:
                     core_output.eligibility_input,
                     core_output.eligibility_recurrent,
                     core_output.readout_eligibility,
+                    core_output.working_readout_eligibility,
                 )
                 for core_output in (fast_output.core, context_output.core)
             )

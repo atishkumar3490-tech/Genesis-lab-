@@ -125,6 +125,18 @@ class GenesisSystem(nn.Module):
                     )
                     / max(1, targets.shape[0])
                 ).clamp_(-8.0, 8.0)
+            working_trace = output.core.working_readout_eligibility
+            if (
+                working_trace is not None
+                and self.core.working_readout is not None
+            ):
+                self.core.working_readout.weight.add_(
+                    0.5 * learning_rate * astrocyte_gain
+                    * (
+                        local_output_error.transpose(0, 1) @ working_trace
+                    )
+                    / max(1, targets.shape[0])
+                ).clamp_(-8.0, 8.0)
             local_neuron_error = local_output_error @ self.core.readout.weight
             local_neuron_error = torch.nn.functional.pad(
                 local_neuron_error, (0, self.core.n_inh)

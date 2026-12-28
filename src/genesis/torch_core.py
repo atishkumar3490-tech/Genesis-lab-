@@ -33,6 +33,7 @@ class NIEConfig:
     tau_adapt_e: tuple[float, float] = (50.0, 400.0)
     tau_adapt_i: tuple[float, float] = (20.0, 150.0)
     slow_fraction: float = 0.35
+    tau_mem_slow: tuple[float, float] = (80.0, 240.0)
     tau_adapt_slow: tuple[float, float] = (800.0, 2400.0)
     beta_adapt_slow: float = 1.0
     eprop_decay: float = 0.9
@@ -80,6 +81,9 @@ class NIEConfig:
             lo, hi = getattr(self, name)
             if lo <= 0 or hi <= lo:
                 raise NIEConfigError(f"{name} must satisfy 0 < min < max")
+        lo, hi = self.tau_mem_slow
+        if lo <= 0 or hi <= lo:
+            raise NIEConfigError("tau_mem_slow must satisfy 0 < min < max")
         lo, hi = self.tau_adapt_slow
         if lo <= 0 or hi <= lo:
             raise NIEConfigError("tau_adapt_slow must satisfy 0 < min < max")
@@ -204,11 +208,16 @@ class ModelState:
     adaptation: torch.Tensor
     refractory: torch.Tensor
     spikes: torch.Tensor
+    working_trace: Optional[torch.Tensor] = None
 
     def detach(self) -> "ModelState":
-        return ModelState(*(tensor.detach() for tensor in (
-            self.voltage, self.adaptation, self.refractory, self.spikes
-        )))
+        return ModelState(
+            self.voltage.detach(),
+            self.adaptation.detach(),
+            self.refractory.detach(),
+            self.spikes.detach(),
+            self.working_trace.detach() if self.working_trace is not None else None,
+        )
 
 
 @dataclass
@@ -221,6 +230,7 @@ class CoreOutput:
     eligibility_input: Optional[torch.Tensor] = None
     eligibility_recurrent: Optional[torch.Tensor] = None
     readout_eligibility: Optional[torch.Tensor] = None
+    working_readout_eligibility: Optional[torch.Tensor] = None
 
 
 class NIECore(nn.Module):
@@ -295,6 +305,19 @@ class NIECore(nn.Module):
         )
         slow_mask[:slow_count] = True
         self.register_buffer("slow_mask", slow_mask)
+        self.n_slow = slow_count
+        self.working_readout = (
+            nn.Linear(slow_count, self.cfg.output_dim, bias=False)
+            if slow_count
+            else None
+        )
+        if self.working_readout is not None:
+            with torch.no_grad():
+                self.working_readout.weight.copy_(
+                    torch.randn(
+                        self.cfg.output_dim, slow_count, generator=generator
+                    ) / math.sqrt(slow_count)
+                )
         self.to(dtype=getattr(torch, self.cfg.dtype))
 
     def recurrent_weight(self) -> torch.Tensor:
@@ -315,7 +338,15 @@ class NIECore(nn.Module):
         dtype = dtype or self.input_weight.dtype
         shape = (batch_size, self.n_neurons)
         zeros = lambda: torch.zeros(shape, device=device, dtype=dtype)
-        return ModelState(zeros(), zeros(), zeros(), zeros())
+        return ModelState(
+            zeros(),
+            zeros(),
+            zeros(),
+            zeros(),
+            torch.zeros(
+                batch_size, self.n_slow, device=device, dtype=dtype
+            ),
+        )
 
     @torch.no_grad()
     def observe_homeostasis(self, rates: torch.Tensor) -> None:
@@ -356,15 +387,28 @@ class NIECore(nn.Module):
             raise NumericalInstabilityError("input contains NaN or Inf")
         state = self.reset_state(batch_size, inputs.device, inputs.dtype) if state is None else state
         expected_shape = (batch_size, self.n_neurons)
-        if any(tensor.shape != expected_shape for tensor in vars(state).values()):
+        state_values = (
+            state.voltage, state.adaptation, state.refractory, state.spikes
+        )
+        if any(tensor.shape != expected_shape for tensor in state_values):
             raise ValueError(f"state tensors must all have shape {expected_shape}")
+        if state.working_trace is None:
+            working_trace = torch.zeros(
+                batch_size, self.n_slow, device=inputs.device, dtype=inputs.dtype
+            )
+        else:
+            working_trace = state.working_trace
+        if working_trace.shape != (batch_size, self.n_slow):
+            raise ValueError(
+                f"working_trace must have shape {(batch_size, self.n_slow)}"
+            )
         if any(
             tensor.device != inputs.device or tensor.dtype != inputs.dtype
-            for tensor in vars(state).values()
+            for tensor in (*state_values, working_trace)
         ):
             raise ValueError("state tensors must match input device and dtype")
 
-        voltage, adaptation, refractory, previous_spikes = vars(state).values()
+        voltage, adaptation, refractory, previous_spikes = state_values
         weights = self.recurrent_weight()
         current_input = F.linear(inputs, self.input_weight, self.input_bias)
         alpha_e, rho_e = self.pop_e.decay_factors()
@@ -381,8 +425,13 @@ class NIECore(nn.Module):
             rho_fast,
             math.exp(-self.cfg.dt / self.cfg.tau_adapt_slow[1]),
         )
-        alpha = alpha_fast
+        alpha_slow = torch.full_like(
+            alpha_fast,
+            math.exp(-self.cfg.dt / self.cfg.tau_mem_slow[1]),
+        )
+        alpha = torch.where(self.slow_mask, alpha_slow, alpha_fast)
         rho = torch.where(self.slow_mask, rho_slow, rho_fast)
+        working_decay = math.exp(-self.cfg.dt / self.cfg.tau_mem_slow[1])
         offset_e = self.threshold_offset[:self.n_exc]
         offset_i = self.threshold_offset[self.n_exc:]
         outputs = []
@@ -471,13 +520,24 @@ class NIECore(nn.Module):
                     * presynaptic.unsqueeze(1)
                 )
             readout_trace = self.readout_kappa * readout_trace + spike_e
-            outputs.append(self.readout(readout_trace))
+            working_trace = (
+                working_decay * working_trace + spike_e[:, :self.n_slow]
+            )
+            output_step = self.readout(readout_trace)
+            if self.working_readout is not None:
+                output_step = output_step + self.working_readout(working_trace)
+            outputs.append(output_step)
 
         spikes = torch.stack(spike_steps, dim=1)
         rates = spikes.detach().mean(dim=1)
         readout = torch.stack(outputs, dim=1)
-        for name, tensor in (("spikes", spikes), ("readout", readout),
-                             ("voltage", voltage), ("adaptation", adaptation)):
+        for name, tensor in (
+            ("spikes", spikes),
+            ("readout", readout),
+            ("voltage", voltage),
+            ("adaptation", adaptation),
+            ("working_trace", working_trace),
+        ):
             if not torch.isfinite(tensor).all().item():
                 raise NumericalInstabilityError(f"non-finite values in final {name}")
         if self.training and self.cfg.homeostasis_enabled:
@@ -485,7 +545,9 @@ class NIECore(nn.Module):
         return CoreOutput(
             spikes=spikes,
             readout=readout,
-            state=ModelState(voltage, adaptation, refractory, previous_spikes),
+            state=ModelState(
+                voltage, adaptation, refractory, previous_spikes, working_trace
+            ),
             rates=rates,
             stats={
                 "max_abs_v": max_abs_voltage,
@@ -502,6 +564,11 @@ class NIECore(nn.Module):
             ),
             readout_eligibility=(
                 readout_trace.detach() if track_eligibility else None
+            ),
+            working_readout_eligibility=(
+                working_trace.detach()
+                if track_eligibility and self.working_readout is not None
+                else None
             ),
         )
 

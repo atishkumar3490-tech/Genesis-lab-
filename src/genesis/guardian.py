@@ -61,6 +61,7 @@ class Guardian:
         "config.beta_adapt": (0.0, 20.0),
         "config.tau_mem_e": (0.1, 1000.0),
         "config.tau_mem_i": (0.1, 1000.0),
+        "config.tau_mem_slow": (1.0, 10000.0),
         "config.tau_adapt_e": (0.1, 1000.0),
         "config.tau_adapt_i": (0.1, 1000.0),
         "config.slow_fraction": (0.0, 0.95),
