@@ -234,9 +234,9 @@ class CoreOutput:
     eligibility_input: Optional[torch.Tensor] = None
     eligibility_recurrent: Optional[torch.Tensor] = None
     readout_eligibility: Optional[torch.Tensor] = None
-    working_readout_eligibility: Optional[torch.Tensor] = None
     working_trace: Optional[torch.Tensor] = None
     fast_trace: Optional[torch.Tensor] = None
+    working_readout_eligibility: Optional[torch.Tensor] = None
 
 
 class NIECore(nn.Module):
@@ -570,13 +570,13 @@ class NIECore(nn.Module):
             readout_eligibility=(
                 fast_trace.detach() if track_eligibility else None
             ),
+            working_trace=working_trace.detach(),
+            fast_trace=fast_trace.detach(),
             working_readout_eligibility=(
                 working_trace.detach()
                 if track_eligibility and self.working_readout is not None
                 else None
             ),
-            working_trace=working_trace.detach(),
-            fast_trace=fast_trace.detach(),
         )
 
     def config_dict(self) -> dict:

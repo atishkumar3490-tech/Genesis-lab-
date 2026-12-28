@@ -315,6 +315,7 @@ class GenesisAgent:
             features=fast_output.features,
             memory_keys=fast_output.memory_keys,
             memory_read=context_output.memory_read,
+            recall_step=fast_output.recall_step,
         )
         self._core_state = fast_output.core.state.detach()
         self._context_core_state = context_output.core.state.detach()

@@ -12,6 +12,7 @@ from torch.nn import functional as F
 INPUT_DIM = 8
 NUM_CLASSES = 4
 PHASES = ("stable", "shifted", "drifting")
+RECALL_CUE_AMPLITUDE = 4.0
 
 
 @dataclass(frozen=True)
@@ -96,7 +97,10 @@ class MultiTaskSequenceEnvironment:
             symbols.append([class_id, *distractors, torch.zeros(INPUT_DIM)])
         inputs = torch.stack([
             torch.stack((
-                F.one_hot(torch.tensor(sequence[0]), num_classes=INPUT_DIM).float(),
+                RECALL_CUE_AMPLITUDE
+                * F.one_hot(
+                    torch.tensor(sequence[0]), num_classes=INPUT_DIM
+                ).float(),
                 *sequence[1:],
             ))
             for sequence in symbols

@@ -20,6 +20,7 @@ class SystemOutput:
     features: torch.Tensor
     memory_keys: torch.Tensor
     memory_read: EpisodicRead
+    recall_step: Optional[torch.Tensor] = None
 
 
 class GenesisSystem(nn.Module):
@@ -40,6 +41,9 @@ class GenesisSystem(nn.Module):
         self.core = NIECore(self.cfg)
         self.classifier = nn.Linear(self.cfg.output_dim, num_classes)
         self.classifier.to(dtype=self.core.input_weight.dtype)
+        self.working_classifier = nn.Parameter(
+            torch.zeros(num_classes, self.core.n_exc)
+        )
         self.register_buffer(
             "fast_weights",
             torch.zeros(
@@ -59,9 +63,17 @@ class GenesisSystem(nn.Module):
 
     def forward(self, inputs: torch.Tensor) -> torch.Tensor:
         core_output = self.core(inputs)
-        return self.classifier(core_output.readout[:, -1]) + (
+        logits = self.classifier(core_output.readout[:, -1]) + (
             core_output.readout[:, -1] @ self.fast_weights
         )
+        if core_output.working_trace is not None:
+            recall_step = (
+                inputs[:, -1].abs().sum(dim=1, keepdim=True) == 0
+            ).to(logits.dtype)
+            logits = logits + torch.nn.functional.linear(
+                core_output.working_trace, self.working_classifier
+            ) * recall_step
+        return logits
 
     def predict(
         self,
@@ -95,6 +107,12 @@ class GenesisSystem(nn.Module):
         )
         features = core_output.readout[:, -1]
         logits = self.classifier(features) + features @ self.fast_weights
+        recall_step = inputs[:, -1].abs().sum(dim=1, keepdim=True) == 0
+        if core_output.working_trace is not None:
+            slow_logits = torch.nn.functional.linear(
+                core_output.working_trace, self.working_classifier
+            )
+            logits = logits + slow_logits * recall_step.to(logits.dtype)
         keys = core_output.spikes[:, :, :self.core.n_exc].mean(dim=1)
         if context is not None and context.shape != (inputs.shape[0],):
             raise ValueError("context must have shape (batch,)")
@@ -106,7 +124,10 @@ class GenesisSystem(nn.Module):
         calibrated_logits = logits / temperature
         if not torch.isfinite(calibrated_logits).all().item():
             raise ValueError("system produced non-finite logits")
-        return SystemOutput(calibrated_logits, core_output, features, keys, memory_read)
+        return SystemOutput(
+            calibrated_logits, core_output, features, keys, memory_read,
+            recall_step.squeeze(1),
+        )
 
     @torch.no_grad()
     def update_fast_plasticity(
@@ -120,6 +141,15 @@ class GenesisSystem(nn.Module):
             output.logits.dtype
         ) - torch.softmax(output.logits, dim=1)
         if self.num_classes > 2:
+            recall_mask = (
+                output.recall_step.to(error.dtype).unsqueeze(1)
+                if output.recall_step is not None
+                else torch.zeros(
+                    error.shape[0], 1, device=error.device, dtype=error.dtype
+                )
+            )
+            recall_error = error * recall_mask
+            pattern_error = error * (1.0 - recall_mask)
             classifier_weight = self.classifier.weight.detach().clone()
             local_output_error = error @ classifier_weight
             if output.core.readout_eligibility is not None:
@@ -131,18 +161,28 @@ class GenesisSystem(nn.Module):
                     )
                     / max(1, targets.shape[0])
                 ).clamp_(-8.0, 8.0)
-            working_trace = output.core.working_readout_eligibility
             if (
-                working_trace is not None
+                output.core.working_readout_eligibility is not None
                 and self.core.working_readout is not None
             ):
+                pattern_local_error = local_output_error * (1.0 - recall_mask)
+                self.core.working_readout.add_(
+                    0.5 * learning_rate * astrocyte_gain
+                    * (
+                        pattern_local_error.transpose(0, 1)
+                        @ output.core.working_readout_eligibility
+                    )
+                    / max(1, targets.shape[0])
+                ).clamp_(-8.0, 8.0)
+            working_trace = output.core.working_trace
+            if working_trace is not None:
                 working_trace = working_trace / working_trace.square().mean(
                     dim=1, keepdim=True
                 ).sqrt().clamp_min(1e-3)
-                self.core.working_readout.add_(
+                self.working_classifier.add_(
                     learning_rate * astrocyte_gain
                     * (
-                        local_output_error.transpose(0, 1) @ working_trace
+                        recall_error.transpose(0, 1) @ working_trace
                     )
                     / max(1, targets.shape[0])
                 ).clamp_(-8.0, 8.0)
@@ -153,7 +193,7 @@ class GenesisSystem(nn.Module):
             eligibility = output.features
             feature_scale = eligibility.square().mean(dim=1, keepdim=True).sqrt()
             eligibility = eligibility / feature_scale.clamp_min(1e-3)
-            normalized_error = error / max(1, error.shape[0])
+            normalized_error = pattern_error / max(1, error.shape[0])
             self.classifier.weight.add_(
                 learning_rate * astrocyte_gain
                 * (normalized_error.transpose(0, 1) @ eligibility)

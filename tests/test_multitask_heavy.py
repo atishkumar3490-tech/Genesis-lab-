@@ -49,8 +49,11 @@ def test_multitask_environment_is_seeded_and_has_four_classes_and_delay():
     assert pattern.inputs.shape == (32, 4, 8)
     assert recall.inputs.shape == (32, 7, 8)
     assert torch.all(recall.inputs[:, 1:-1, 4:].sum(dim=2) <= 0.151)
+    assert torch.all(recall.inputs[:, 0, :4].sum(dim=1) == 4.0)
     assert torch.count_nonzero(recall.inputs[:, -1]) == 0
-    assert torch.equal(recall.inputs[:, 0, :4].argmax(dim=1), recall.targets)
+    assert torch.equal(
+        recall.inputs[:, 0, :4].argmax(dim=1), recall.targets
+    )
     assert set(pattern.targets.tolist()) == {0, 1, 2, 3}
     shifted = MultiTaskSequenceEnvironment(12).generate_pattern_batch(
         32, phase="shifted"
@@ -64,6 +67,7 @@ def test_agent_forward_and_update_support_four_classes_and_auto_device():
     output = agent.predict(batch.inputs)
     assert output.logits.shape == (4, 4)
     assert output.logits.device == agent.device
+    assert torch.all(output.recall_step)
     assert not output.logits.requires_grad
     assert agent.system.core.slow_mask.any()
     assert isinstance(agent._core_state, ModelState)
@@ -76,7 +80,8 @@ def test_agent_forward_and_update_support_four_classes_and_auto_device():
     assert output.core.eligibility_recurrent.shape == (
         4, agent.system.core.n_neurons, agent.system.core.n_neurons
     )
-    assert output.core.working_readout_eligibility.shape == (
+    assert output.core.working_trace.shape == (4, agent.system.core.n_exc)
+    assert agent.system.working_classifier.shape == (
         4, agent.system.core.n_exc
     )
     assert agent.observe(batch.targets, output) >= 0.0
@@ -85,6 +90,23 @@ def test_agent_forward_and_update_support_four_classes_and_auto_device():
     assert clone.num_classes == 4
     clone.load_weights(agent.export_weights(include_buffers=True))
     assert torch.equal(clone.system.fast_weights, agent.system.fast_weights)
+
+
+def test_recall_uses_separate_spiking_trace_head_without_pattern_head_update():
+    agent = _agent(num_classes=4)
+    batch = MultiTaskSequenceEnvironment(31).generate_delayed_recall_batch(
+        8, delay_steps=4
+    )
+    with torch.no_grad():
+        for system in (agent.system, agent.context_system):
+            system.core.input_bias[:system.core.n_exc].fill_(80.0)
+    output = agent.predict(batch.inputs)
+    before_working = agent.system.working_classifier.detach().clone()
+    before_pattern = agent.system.classifier.weight.detach().clone()
+    assert torch.all(output.recall_step)
+    agent.observe(batch.targets, output, store_memory=False)
+    assert not torch.equal(before_working, agent.system.working_classifier)
+    assert torch.equal(before_pattern, agent.system.classifier.weight)
 
 
 def test_multiclass_observation_updates_learned_spiking_readout():
