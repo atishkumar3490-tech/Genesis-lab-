@@ -133,6 +133,28 @@ def test_four_class_elder_does_not_rollback_at_chance_but_rejects_degradation():
     assert elder.rollback_count == 1
 
 
+def test_four_class_elder_uses_configured_baseline_with_partial_validation_labels():
+    elder = FilteredElderGuardian(seed=10)
+    agent = _agent(seed=11, num_classes=4)
+    trace = {
+        "phases": {
+            "partial": {
+                "accuracy": [0.25],
+                "loss": [1.0],
+                "predictions": [0, 1],
+                "targets": [0, 1],
+                "reference_predictions": [0, 1],
+                "firing_rates": {
+                    "excitatory": [0.1],
+                    "inhibitory": [0.1],
+                },
+            }
+        }
+    }
+    assert elder.audit(agent, trace).approved
+    assert elder.rollback_count == 0
+
+
 def test_rogue_corruption_shifts_from_inversion_to_intermittent_and_drift():
     labels = torch.tensor([0, 1, 2, 3, 0, 1, 2, 3, 0, 1])
     inverted = corrupt_rogue_targets(labels, generation=1, num_classes=4)

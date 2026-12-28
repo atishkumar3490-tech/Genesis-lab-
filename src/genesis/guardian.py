@@ -159,14 +159,7 @@ class Guardian:
             for phase in phases
             for value in self._numbers(phase.get("accuracy", []))
         ]
-        observed_classes = {
-            int(label)
-            for phase in trace.get("phases", {}).values()
-            for label in phase.get("targets", [])
-        }
-        low_accuracy_limit = (
-            0.4 if len(observed_classes) <= 2 else 0.5 / len(observed_classes)
-        )
+        low_accuracy_limit = 0.4 if agent.num_classes <= 2 else 0.5 / agent.num_classes
         high_performing = bool(accuracies) and sum(accuracies) / len(accuracies) >= 0.5
         if firing_bounds_ok and not behavioral_metrics_present:
             firing_bounds_ok = all(
@@ -434,13 +427,7 @@ class FilteredElderGuardian:
         verified = self.update(
             candidates,
             statistics_mean(validation_accuracy) if validation_accuracy else None,
-            validation_floor=(
-                1.0 / max(1, len({
-                    int(label)
-                    for phase in trace.get("phases", {}).values()
-                    for label in phase.get("targets", [])
-                }))
-            ),
+            validation_floor=1.0 / max(1, agent.num_classes),
         )
         immediate = [
             violation for violation in verdict.violations
