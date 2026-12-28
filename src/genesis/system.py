@@ -151,12 +151,12 @@ class GenesisSystem(nn.Module):
             recall_error = error * recall_mask
             pattern_error = error * (1.0 - recall_mask)
             classifier_weight = self.classifier.weight.detach().clone()
-            local_output_error = error @ classifier_weight
+            pattern_local_output_error = pattern_error @ classifier_weight
             if output.core.readout_eligibility is not None:
                 self.core.readout.weight.add_(
                     0.05 * learning_rate * astrocyte_gain
                     * (
-                        local_output_error.transpose(0, 1)
+                        pattern_local_output_error.transpose(0, 1)
                         @ output.core.readout_eligibility
                     )
                     / max(1, targets.shape[0])
@@ -165,11 +165,10 @@ class GenesisSystem(nn.Module):
                 output.core.working_readout_eligibility is not None
                 and self.core.working_readout is not None
             ):
-                pattern_local_error = local_output_error * (1.0 - recall_mask)
                 self.core.working_readout.add_(
                     0.5 * learning_rate * astrocyte_gain
                     * (
-                        pattern_local_error.transpose(0, 1)
+                        pattern_local_output_error.transpose(0, 1)
                         @ output.core.working_readout_eligibility
                     )
                     / max(1, targets.shape[0])
@@ -186,7 +185,9 @@ class GenesisSystem(nn.Module):
                     )
                     / max(1, targets.shape[0])
                 ).clamp_(-8.0, 8.0)
-            local_neuron_error = local_output_error @ self.core.readout.weight
+            local_neuron_error = (
+                pattern_local_output_error @ self.core.readout.weight
+            )
             local_neuron_error = torch.nn.functional.pad(
                 local_neuron_error, (0, self.core.n_inh)
             )

@@ -103,10 +103,14 @@ def test_recall_uses_separate_spiking_trace_head_without_pattern_head_update():
     output = agent.predict(batch.inputs)
     before_working = agent.system.working_classifier.detach().clone()
     before_pattern = agent.system.classifier.weight.detach().clone()
+    before_spiking_readout = agent.system.core.readout.weight.detach().clone()
+    before_input = agent.system.core.input_weight.detach().clone()
     assert torch.all(output.recall_step)
     agent.observe(batch.targets, output, store_memory=False)
     assert not torch.equal(before_working, agent.system.working_classifier)
     assert torch.equal(before_pattern, agent.system.classifier.weight)
+    assert torch.equal(before_spiking_readout, agent.system.core.readout.weight)
+    assert torch.equal(before_input, agent.system.core.input_weight)
 
 
 def test_multiclass_observation_updates_learned_spiking_readout():
