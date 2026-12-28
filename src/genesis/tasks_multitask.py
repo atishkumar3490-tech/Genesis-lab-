@@ -86,11 +86,21 @@ class MultiTaskSequenceEnvironment:
         class_ids = [self._rng.randrange(NUM_CLASSES) for _ in range(batch_size)]
         symbols = []
         for class_id in class_ids:
-            distractors = [self._rng.randrange(4, INPUT_DIM) for _ in range(delay_steps)]
+            distractors = [
+                0.15 * F.one_hot(
+                    torch.tensor(self._rng.randrange(4, INPUT_DIM)),
+                    num_classes=INPUT_DIM,
+                ).to(torch.float32)
+                for _ in range(delay_steps)
+            ]
             symbols.append([class_id, *distractors])
-        inputs = F.one_hot(
-            torch.tensor(symbols, dtype=torch.long), num_classes=INPUT_DIM
-        ).to(device=device, dtype=torch.float32)
+        inputs = torch.stack([
+            torch.stack((
+                F.one_hot(torch.tensor(sequence[0]), num_classes=INPUT_DIM).float(),
+                *sequence[1:],
+            ))
+            for sequence in symbols
+        ]).to(device=device)
         targets = torch.tensor(
             [self._label(class_id, phase_index) for class_id in class_ids],
             dtype=torch.long,

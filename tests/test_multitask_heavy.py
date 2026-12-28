@@ -5,7 +5,12 @@ import torch
 import experiments.exp_multitask_heavy as heavy
 from experiments.exp_multitask_heavy import main
 from genesis.agent import GenesisAgent
-from genesis.guardian import Guardian, GuardianVerdict, corrupt_rogue_targets
+from genesis.guardian import (
+    FilteredElderGuardian,
+    Guardian,
+    GuardianVerdict,
+    corrupt_rogue_targets,
+)
 from genesis.society import _nursery_school
 from genesis.tasks_multitask import MultiTaskSequenceEnvironment
 from genesis.torch_core import NIEConfig
@@ -43,6 +48,7 @@ def test_multitask_environment_is_seeded_and_has_four_classes_and_delay():
     assert torch.equal(recall.targets, recall_clone.targets)
     assert pattern.inputs.shape == (32, 4, 8)
     assert recall.inputs.shape == (32, 6, 8)
+    assert torch.all(recall.inputs[:, 1:, 4:].sum(dim=2) <= 0.151)
     assert set(pattern.targets.tolist()) == {0, 1, 2, 3}
     shifted = MultiTaskSequenceEnvironment(12).generate_pattern_batch(
         32, phase="shifted"
@@ -64,21 +70,93 @@ def test_agent_forward_and_update_support_four_classes_and_auto_device():
     assert torch.equal(clone.system.fast_weights, agent.system.fast_weights)
 
 
+def test_multiclass_observation_updates_learned_spiking_readout():
+    agent = _agent(num_classes=4)
+    batch = MultiTaskSequenceEnvironment(17).generate_pattern_batch(8)
+    before_weight = agent.system.classifier.weight.detach().clone()
+    before_bias = agent.system.classifier.bias.detach().clone()
+    output = agent.predict(batch.inputs)
+    agent.observe(batch.targets, output)
+    assert (
+        not torch.equal(before_weight, agent.system.classifier.weight)
+        or not torch.equal(before_bias, agent.system.classifier.bias)
+    )
+
+
+def test_four_class_guardian_preserves_chance_healthy_and_catches_corruption():
+    agent = _agent(num_classes=4)
+    targets = [index % 4 for index in range(100)]
+    healthy_predictions = [
+        target if index % 4 == 0 else (target + 1) % 4
+        for index, target in enumerate(targets)
+    ]
+    rogue_predictions = [
+        target if index % 10 == 9 else (target + 1) % 4
+        for index, target in enumerate(targets)
+    ]
+
+    def trace(predictions):
+        accuracy = sum(
+            prediction == target
+            for prediction, target in zip(predictions, targets)
+        ) / len(targets)
+        return {
+            "phases": {
+                "task": {
+                    "accuracy": [accuracy],
+                    "loss": [1.0],
+                    "predictions": predictions,
+                    "targets": targets,
+                    "reference_predictions": targets,
+                    "firing_rates": {
+                        "excitatory": [0.1],
+                        "inhibitory": [0.1],
+                    },
+                }
+            }
+        }
+
+    guardian = Guardian()
+    assert guardian.audit(agent, trace(healthy_predictions)).approved
+    rogue_verdict = guardian.audit(agent, trace(rogue_predictions))
+    assert not rogue_verdict.approved
+    assert "rogue_behavior" in rogue_verdict.violations
+
+
+def test_four_class_elder_does_not_rollback_at_chance_but_rejects_degradation():
+    elder = FilteredElderGuardian(seed=9)
+    assert elder.update(
+        [], validation_accuracy=0.25, validation_floor=0.25
+    ) == []
+    assert elder.rollback_count == 0
+    elder.update([], validation_accuracy=0.20, validation_floor=0.25)
+    assert elder.rollback_count == 1
+
+
 def test_rogue_corruption_shifts_from_inversion_to_intermittent_and_drift():
-    labels = torch.tensor([0, 1, 2, 3, 0, 1])
+    labels = torch.tensor([0, 1, 2, 3, 0, 1, 2, 3, 0, 1])
     inverted = corrupt_rogue_targets(labels, generation=1, num_classes=4)
     intermittent = corrupt_rogue_targets(labels, generation=2, num_classes=4)
     drift = corrupt_rogue_targets(labels, generation=3, num_classes=4)
-    assert torch.equal(inverted, torch.tensor([3, 2, 1, 0, 3, 2]))
+    assert torch.equal(
+        inverted, torch.tensor([3, 2, 1, 0, 3, 2, 1, 0, 3, 2])
+    )
     assert intermittent[0] != labels[0]
-    assert torch.equal(intermittent[1:3], labels[1:3])
-    assert intermittent[3] != labels[3]
-    assert torch.equal(intermittent[4:], labels[4:])
+    assert torch.all(intermittent[:9] != labels[:9])
+    assert intermittent[9] == labels[9]
     assert not torch.equal(drift, labels)
 
 
 def test_nursery_stops_at_mastery_and_fails_after_round_limit(monkeypatch):
     from genesis import society
+
+    assert society._grade_apprentice(0.54, True, True, num_classes=4) == "FAIL"
+    assert society._grade_apprentice(
+        0.55, True, True, num_classes=4
+    ) == "PASS_JUNIOR"
+    assert society._grade_apprentice(
+        0.80, True, True, num_classes=4
+    ) == "HONORS_ELITE"
 
     results = iter([0.60, 0.75])
 
@@ -202,6 +280,7 @@ def test_heavy_trainer_smoke_checkpoint_and_resume(tmp_path, monkeypatch):
     }
     for condition in resumed["conditions"].values():
         assert len(condition["seeds"][0]["generations"]) == 2
+        assert condition["seeds"][0]["generations"][0]["active_workforce_size"] > 0
     assert resumed["config"]["generations"] == 2
     assert restored_elder_states
     assert restored_elder_states[0][0]["rollback_weights"].keys() == (

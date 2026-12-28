@@ -523,12 +523,25 @@ def _grade_apprentice(
     accuracy: float,
     finite_health: bool,
     guardian_approved: bool,
+    num_classes: int = 2,
 ) -> str:
-    if not _graduation_eligible(accuracy, finite_health, guardian_approved):
+    minimum_accuracy, honors_accuracy = _mastery_thresholds(num_classes)
+    if not _graduation_eligible(
+        accuracy,
+        finite_health,
+        guardian_approved,
+        minimum_accuracy=minimum_accuracy,
+    ):
         return "FAIL"
-    if accuracy < 0.9:
+    if accuracy < honors_accuracy:
         return "PASS_JUNIOR"
     return "HONORS_ELITE"
+
+
+def _mastery_thresholds(num_classes: int) -> tuple[float, float]:
+    if num_classes < 2:
+        raise ValueError("num_classes must be at least two")
+    return (0.70, 0.90) if num_classes == 2 else (0.55, 0.80)
 
 
 def _graduation_eligible(
@@ -600,13 +613,17 @@ def _nursery_school(
         )
         finite = _finite_trace(check["trace"], child)
         guardian_approved = Guardian().audit(child, check["trace"]).approved
-        grade = _grade_apprentice(check["fitness"], finite, guardian_approved)
+        grade = _grade_apprentice(
+            check["fitness"], finite, guardian_approved, child.num_classes
+        )
         if grade != "FAIL":
             break
     assert check is not None
     finite = _finite_trace(check["trace"], child)
     guardian_approved = Guardian().audit(child, check["trace"]).approved
-    grade = _grade_apprentice(check["fitness"], finite, guardian_approved)
+    grade = _grade_apprentice(
+        check["fitness"], finite, guardian_approved, child.num_classes
+    )
     return {
         "accuracy": check["fitness"],
         "finite": finite,

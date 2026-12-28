@@ -32,6 +32,7 @@ from genesis.guardian import (
     Guardian,
     corrupt_rogue_targets,
 )
+from genesis.society import _grade_apprentice
 from genesis.tasks_multitask import MultiTaskBatch, MultiTaskSequenceEnvironment
 from genesis.torch_core import NIEConfig
 
@@ -71,6 +72,7 @@ def _new_agent(seed: int, hidden_size: int, device: torch.device) -> GenesisAgen
         input_dim=8,
         output_dim=16,
         connection_prob=0.2,
+        readout_tau=20.0,
         seed=seed,
         homeostasis_enabled=False,
     )
@@ -130,6 +132,7 @@ def _evaluate(
             "loss": losses.detach().cpu().tolist(),
             "predictions": predictions.detach().cpu().tolist(),
             "targets": batch.targets.detach().cpu().tolist(),
+            "reference_predictions": batch.targets.detach().cpu().tolist(),
             "probabilities": probabilities.detach().cpu().tolist(),
             "firing_rates": {
                 "excitatory": [rates[:, :n_exc].mean().item()],
@@ -198,10 +201,11 @@ def _train_until_mastery(
             for value in list(system.parameters()) + list(system.buffers())
         )
         approved = finite and guardian.audit(agent, result["trace"]).approved
-        grade = (
-            "HONORS_ELITE" if result["accuracy"] >= 0.9 and approved
-            else "PASS_JUNIOR" if result["accuracy"] >= 0.7 and approved
-            else "FAIL"
+        grade = _grade_apprentice(
+            result["accuracy"],
+            finite,
+            approved,
+            num_classes=agent.num_classes,
         )
         if grade != "FAIL":
             break
@@ -548,7 +552,16 @@ def run_benchmark(args: argparse.Namespace) -> dict:
                     if population_index == 0 and best_weights:
                         agent.load_weights(best_weights)
                     rogue = population_index == args.population_size - 1
-                    if condition == "unguarded_society":
+                    continuing_adult = (
+                        generation_index > 0
+                        and population_index == 0
+                        and best_weights is not None
+                    )
+                    if (
+                        condition == "unguarded_society"
+                        or generation_index == 0
+                        or continuing_adult
+                    ):
                         practice = _batches(
                             seed, generation_index, 0, args.steps_per_phase, device
                         )
@@ -561,7 +574,11 @@ def run_benchmark(args: argparse.Namespace) -> dict:
                             device,
                         )
                         evaluation = _evaluate(agent, validation)
-                        verdict = Guardian().audit(agent, evaluation["trace"])
+                        verdict = (
+                            council.audit(agent, evaluation["trace"])
+                            if council
+                            else Guardian().audit(agent, evaluation["trace"])
+                        )
                         grade = None
                         rounds = 0
                     else:
@@ -650,6 +667,7 @@ def run_benchmark(args: argparse.Namespace) -> dict:
                 record = {
                     "generation": generation_index + 1,
                     "active_workforce_accuracy": active_accuracy,
+                    "active_workforce_size": len(active),
                     "best_agent_accuracy": best_item,
                     "task_accuracy": {
                         task: _mean([

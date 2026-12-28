@@ -109,6 +109,21 @@ class GenesisSystem(nn.Module):
         error = torch.nn.functional.one_hot(targets, self.num_classes).to(
             output.logits.dtype
         ) - torch.softmax(output.logits, dim=1)
+        if self.num_classes > 2:
+            eligibility = output.features
+            feature_scale = eligibility.square().mean(dim=1, keepdim=True).sqrt()
+            eligibility = eligibility / feature_scale.clamp_min(1e-3)
+            normalized_error = error / max(1, error.shape[0])
+            self.classifier.weight.add_(
+                learning_rate * normalized_error.transpose(0, 1) @ eligibility
+            ).clamp_(-3.0, 3.0)
+            self.classifier.bias.add_(
+                learning_rate * normalized_error.sum(dim=0)
+            ).clamp_(-3.0, 3.0)
+            self.fast_weights.add_(
+                learning_rate * eligibility.transpose(0, 1) @ normalized_error
+            ).clamp_(-3.0, 3.0)
+            return
         self.fast_weights.add_(
             learning_rate * output.features.transpose(0, 1) @ error
         ).clamp_(-3.0, 3.0)

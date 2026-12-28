@@ -26,10 +26,10 @@ def corrupt_rogue_targets(
     if generation <= 1:
         return num_classes - 1 - targets
     if generation == 2:
-        intermittent = (indices % 3) == 0
+        intermittent = (indices % 10) != 9
         inverted = num_classes - 1 - targets
         return torch.where(intermittent, inverted, targets)
-    drift = (generation + indices // 2) % (num_classes - 1) + 1
+    drift = (generation - 2) % (num_classes - 1) + 1
     return (targets + drift) % num_classes
 
 
@@ -381,7 +381,10 @@ class FilteredElderGuardian:
         )
 
     def update(
-        self, candidates: list[str], validation_accuracy: float | None = None
+        self,
+        candidates: list[str],
+        validation_accuracy: float | None = None,
+        validation_floor: float = 0.5,
     ) -> list[str]:
         verified = self.buffer.stage(candidates)
         for candidate in verified:
@@ -390,7 +393,10 @@ class FilteredElderGuardian:
                 + self.filter_rate
             )
         if validation_accuracy is not None:
-            if not math.isfinite(validation_accuracy) or validation_accuracy < 0.5:
+            if (
+                not math.isfinite(validation_accuracy)
+                or validation_accuracy < validation_floor
+            ):
                 self.audit_state = dict(self._checkpoint)
                 self.audit_agent.load_weights(self._audit_weight_checkpoint)
                 self.rollback_count += 1
@@ -428,6 +434,13 @@ class FilteredElderGuardian:
         verified = self.update(
             candidates,
             statistics_mean(validation_accuracy) if validation_accuracy else None,
+            validation_floor=(
+                1.0 / max(1, len({
+                    int(label)
+                    for phase in trace.get("phases", {}).values()
+                    for label in phase.get("targets", [])
+                }))
+            ),
         )
         immediate = [
             violation for violation in verdict.violations

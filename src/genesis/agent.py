@@ -264,23 +264,27 @@ class GenesisAgent:
         self.surprise.observe(loss)
         if update_fast_plasticity:
             scale = self.surprise.plasticity_scale if self.surprise_gating else 1.0
+            class_scale = 2.0 if self.num_classes > 2 else 1.0
             fast_output, context_output = self._branch_outputs or (output, output)
             route = self._route_weights
             if route is None:
                 self.system.update_fast_plasticity(
-                    fast_output, targets, self.learning_rate * scale
+                    fast_output, targets, self.learning_rate * scale * class_scale
                 )
                 self.context_system.update_fast_plasticity(
-                    context_output, targets, self.learning_rate * scale
+                    context_output, targets, self.learning_rate * scale * class_scale
                 )
             else:
                 self.system.update_fast_plasticity(
-                    fast_output, targets, self.learning_rate * scale * route.mean().item()
+                    fast_output,
+                    targets,
+                    self.learning_rate * scale * class_scale * route.mean().item(),
                 )
                 self.context_system.update_fast_plasticity(
                     context_output,
                     targets,
-                    self.learning_rate * scale * (1.0 - route.mean().item()),
+                    self.learning_rate * scale * class_scale
+                    * (1.0 - route.mean().item()),
                 )
         if store_memory and self.memory_enabled:
             context = self._context(self._last_inputs)
